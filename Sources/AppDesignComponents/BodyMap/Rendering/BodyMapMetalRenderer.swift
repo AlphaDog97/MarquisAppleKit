@@ -25,7 +25,7 @@ struct BodyMapMetalRendererView: UIViewRepresentable {
         Coordinator(configuration: configuration)
     }
 
-    final class Coordinator {
+    final class Coordinator: NSObject {
         private var configuration: BodyMapRendererConfiguration
         private var commandQueue: MTLCommandQueue?
         private var pipelineState: MTLRenderPipelineState?
