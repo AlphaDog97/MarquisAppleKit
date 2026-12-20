@@ -8,17 +8,23 @@ public struct ConfettiButton: View {
     private let title: Text
     private let completedTitle: Text
     private let isCompleted: Bool
+    private let completedTint: Color
+    private let celebrates: Bool
     private let action: () -> Void
 
     public init(
         _ title: Text,
         completedTitle: Text,
         isCompleted: Bool,
+        completedTint: Color = .black,
+        celebrates: Bool = true,
         action: @escaping () -> Void
     ) {
         self.title = title
         self.completedTitle = completedTitle
         self.isCompleted = isCompleted
+        self.completedTint = completedTint
+        self.celebrates = celebrates
         self.action = action
     }
 
@@ -32,11 +38,11 @@ public struct ConfettiButton: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 16)
             .padding(.vertical, 6)
+            .frame(minWidth: 44, minHeight: 44)
             .background {
                 Capsule().fill(.tint)
-                    .overlay { Capsule().fill(.black).opacity(isCompleted ? 1 : 0) }
+                    .overlay { Capsule().fill(completedTint).opacity(isCompleted ? 1 : 0) }
             }
-            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(ConfirmationPressStyle(reduceMotion: reduceMotion))
@@ -44,7 +50,7 @@ public struct ConfettiButton: View {
         .disabled(isCompleted)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: isCompleted)
         .overlay {
-            if !reduceMotion {
+            if celebrates && !reduceMotion {
                 ConfettiBurst(isCompleted: isCompleted)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)

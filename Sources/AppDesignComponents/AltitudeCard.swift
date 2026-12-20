@@ -5,66 +5,70 @@ public struct AltitudeCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .largeTitle) private var height: CGFloat = 256
     @ScaledMetric(relativeTo: .largeTitle) private var readoutSize: CGFloat = 38
-    @State private var reading: (previous: Int, current: Int)
-
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    private let title: Text
+    private let tint: Color
+    private let showsRuler: Bool
     private let meters: Int
     private let dailyChange: Int
+    private let readingAnimation = Animation.easeInOut(duration: 0.22)
 
     /// Both measurements are expressed in meters. The status describes the day's net change.
-    public init(meters: Int, dailyChange: Int) {
+    public init(
+        meters: Int,
+        dailyChange: Int,
+        title: Text = Text("Altitude"),
+        tint: Color = Color(red: 1, green: 0.38, blue: 0.16),
+        showsRuler: Bool = true
+    ) {
+        self.title = title
+        self.tint = tint
+        self.showsRuler = showsRuler
         self.meters = meters
         self.dailyChange = dailyChange
-        _reading = State(initialValue: (meters, meters))
     }
 
     public var body: some View {
-        HStack(spacing: 8) {
-            ZStack(alignment: .leading) {
-                VStack(alignment: .leading) {
-                    Text("Altitude")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.white.opacity(0.68))
+        let displaysRuler = showsRuler && !dynamicTypeSize.isAccessibilitySize
 
-                    Spacer()
+        VStack(alignment: .leading, spacing: 12) {
+            title
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.white.opacity(0.68))
 
-                    status
-                }
-                .padding(.vertical, 20)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
+            VStack(alignment: .leading, spacing: 4) {
                 readout
-                    .overlay(alignment: .bottomLeading) {
-                        changeLabel
-                            .alignmentGuide(.bottom) { $0[.top] - 4 }
-                    }
+                changeLabel
             }
-            .padding(.leading, 20)
 
-            AltitudeRuler(meters: Double(reading.current))
-                .frame(width: 84)
-                .padding(.trailing, 12)
-                .accessibilityHidden(true)
+            status
         }
-        .frame(height: height)
+        .padding(20)
+        .padding(.trailing, displaysRuler ? 84 : 0)
+        .frame(maxWidth: .infinity, minHeight: dynamicTypeSize.isAccessibilitySize ? nil : height, alignment: .leading)
+        .overlay(alignment: .trailing) {
+            if displaysRuler {
+                AltitudeRuler(meters: Double(meters), tint: tint)
+                    .frame(width: 84)
+                    .padding(.trailing, 12)
+                    .accessibilityHidden(true)
+                    .allowsHitTesting(false)
+                    .animation(reduceMotion ? nil : readingAnimation, value: meters)
+            }
+        }
         .background(
             Color(red: 0.08, green: 0.075, blue: 0.085),
             in: RoundedRectangle(cornerRadius: 32)
         )
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: reading.current)
-        .onChange(of: meters) { _, current in
-            reading = (reading.current, current)
-        }
         .accessibilityElement(children: .combine)
     }
 
     private var readout: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
-            AltitudeReadout(
-                previous: reading.previous,
-                current: reading.current,
-                interpolatedMeters: Double(reading.current),
-                fontSize: readoutSize
-            )
+            RollingNumber(meters, animation: readingAnimation) {
+                Text($0, format: .number)
+            }
+            .font(.system(size: readoutSize, weight: .bold, design: .rounded))
 
             Text("m")
                 .font(.footnote.weight(.semibold))
@@ -95,7 +99,7 @@ public struct AltitudeCard: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .foregroundStyle(.black)
-            .background(altitudeAccent, in: Capsule())
+            .background(tint, in: Capsule())
     }
 
     private var trendSymbol: String {
@@ -105,39 +109,9 @@ public struct AltitudeCard: View {
     }
 }
 
-private let altitudeAccent = Color(red: 1, green: 0.38, blue: 0.16)
-
-private struct AltitudeReadout: View, Animatable {
-    let previous: Int
-    let current: Int
-    nonisolated var interpolatedMeters: Double
-    let fontSize: CGFloat
-
-    nonisolated var animatableData: Double {
-        get { interpolatedMeters }
-        set { interpolatedMeters = newValue }
-    }
-
-    var body: some View {
-        let change = Double(current) - Double(previous)
-        let progress = change == 0 ? 1 : (interpolatedMeters - Double(previous)) / change
-        let fraction = min(max(progress, 0), 1)
-        let travel = fontSize * (change >= 0 ? 1.2 : -1.2)
-
-        ZStack(alignment: .leading) {
-            Text(previous, format: .number)
-                .offset(y: -travel * fraction)
-            Text(current, format: .number)
-                .offset(y: travel * (1 - fraction))
-        }
-        .font(.system(size: fontSize, weight: .bold, design: .rounded))
-        .monospacedDigit()
-        .clipped()
-    }
-}
-
 private struct AltitudeRuler: View, Animatable {
     nonisolated var meters: Double
+    let tint: Color
 
     nonisolated var animatableData: Double {
         get { meters }
@@ -195,7 +169,7 @@ private struct AltitudeRuler: View, Animatable {
                 marker.addLine(to: CGPoint(x: 8, y: y + 1))
                 marker.addLine(to: CGPoint(x: 0, y: y + 5))
                 marker.closeSubpath()
-                context.fill(marker, with: .color(altitudeAccent))
+                context.fill(marker, with: .color(tint))
             }
             .frame(width: 55)
         }

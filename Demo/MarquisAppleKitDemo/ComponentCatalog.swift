@@ -101,13 +101,30 @@ enum CatalogComponent: String, Identifiable {
     case clockPicker = "Clock Time Pickers"
     case loading = "Loading State"
     case empty = "Empty State"
+    case notificationPanel = "Notification Panel"
     case coachMarks = "Coach Marks"
     case actionPrompt = "Action Prompt"
     case sharePreview = "Share Preview"
     case bodyMap = "Body Map"
     case swapStack = "Swap Stack"
     case confettiButton = "Confetti Button"
+    case confirmation = "Slide to Confirm"
+    case badgePicker = "Preview Picker"
+    case cardStack = "Stack, Wheel, Ring & Slant"
+    case arcIconPicker = "Arc Icon Picker"
     case altitude = "Altitude"
+    case selectableBarChart = "Selectable Bar Chart"
+    case segmentedProgress = "Segmented Progress"
+    case intensityGauge = "Intensity Zone Gauge"
+    case bearing = "Bearing & Distance"
+    case liveCaptions = "Live Captions"
+    case voiceActivity = "Voice Activity"
+    case arcProgress = "Arc Progress"
+    case scheduleTimeline = "Schedule Timeline"
+    case swipeInbox = "Swipe Inbox"
+    case elapsedTime = "Timer & Progress"
+    case streakHeatmap = "Streak Heatmap"
+    case progressChecklist = "Progress Checklist"
 
     var id: Self { self }
 
@@ -118,6 +135,14 @@ enum CatalogComponent: String, Identifiable {
         case .bodyMap: CGSize(width: 225, height: 260)
         case .swapStack, .confettiButton: CGSize(width: 280, height: 248)
         case .altitude: CGSize(width: 250, height: 256)
+        case .badgePicker: CGSize(width: 320, height: 410)
+        case .cardStack: CGSize(width: 320, height: 425)
+        case .arcIconPicker: CGSize(width: 320, height: 184)
+        case .notificationPanel: CGSize(width: 320, height: 350)
+        case .selectableBarChart, .segmentedProgress, .intensityGauge,
+             .bearing, .liveCaptions, .voiceActivity, .arcProgress, .scheduleTimeline,
+             .swipeInbox, .elapsedTime, .streakHeatmap, .progressChecklist:
+            CGSize(width: 270, height: 306)
         default: CGSize(width: 250, height: 192)
         }
     }
@@ -130,17 +155,24 @@ private enum ComponentGroup: String, CaseIterable, Identifiable {
     case states = "Content States"
     case presentations = "Presentations"
     case visualization = "Visualization"
+    case motion = "Motion & Data"
 
     var id: Self { self }
 
     var components: [CatalogComponent] {
         switch self {
         case .controls: [.primaryButton, .cardContainer, .interactiveGlass, .settingsRow, .metricRow]
-        case .interactions: [.swapStack, .confettiButton]
+        case .interactions: [.swapStack, .confettiButton, .confirmation, .badgePicker, .cardStack, .arcIconPicker]
         case .pickers: [.datePicker, .clockPicker]
         case .states: [.loading, .empty]
-        case .presentations: [.coachMarks, .actionPrompt, .sharePreview]
+        case .presentations: [.coachMarks, .actionPrompt, .notificationPanel, .sharePreview]
         case .visualization: [.bodyMap, .altitude]
+        case .motion:
+            [
+                .selectableBarChart, .segmentedProgress, .intensityGauge,
+                .bearing, .liveCaptions, .voiceActivity, .arcProgress, .scheduleTimeline,
+                .swipeInbox, .elapsedTime, .streakHeatmap, .progressChecklist
+            ]
         }
     }
 }

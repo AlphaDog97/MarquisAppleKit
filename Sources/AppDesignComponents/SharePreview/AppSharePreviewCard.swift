@@ -15,6 +15,7 @@ public struct AppSharePreviewCard<Content: View>: View {
     private let brand: AppSharePreviewBrand
     private let accent: Color
     private let additionalTopPadding: CGFloat
+    private let showsBrand: Bool
     private let backgroundView: AnyView?
     private let content: Content
 
@@ -22,11 +23,13 @@ public struct AppSharePreviewCard<Content: View>: View {
         brand: AppSharePreviewBrand = .current(),
         accent: Color,
         additionalTopPadding: CGFloat = 0,
+        showsBrand: Bool = true,
         @ViewBuilder content: () -> Content
     ) {
         self.brand = brand
         self.accent = accent
         self.additionalTopPadding = additionalTopPadding
+        self.showsBrand = showsBrand
         self.backgroundView = nil
         self.content = content()
     }
@@ -35,19 +38,21 @@ public struct AppSharePreviewCard<Content: View>: View {
         brand: AppSharePreviewBrand = .current(),
         accent: Color,
         additionalTopPadding: CGFloat = 0,
+        showsBrand: Bool = true,
         @ViewBuilder background: () -> Background,
         @ViewBuilder content: () -> Content
     ) {
         self.brand = brand
         self.accent = accent
         self.additionalTopPadding = additionalTopPadding
+        self.showsBrand = showsBrand
         self.backgroundView = AnyView(background())
         self.content = content()
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.large) {
-            brandHeader
+            if showsBrand { brandHeader }
             content
         }
         .padding(.horizontal, AppSpacing.medium)
@@ -65,13 +70,12 @@ public struct AppSharePreviewCard<Content: View>: View {
 
     private var brandHeader: some View {
         HStack(spacing: AppSpacing.small) {
-            brandIcon
+            brandIcon.accessibilityHidden(true)
 
             Text(brand.name)
                 .appTextStyle(.heroTitle)
                 .foregroundStyle(appTheme.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .accessibilityAddTraits(.isHeader)
 
             Spacer(minLength: 0)
         }

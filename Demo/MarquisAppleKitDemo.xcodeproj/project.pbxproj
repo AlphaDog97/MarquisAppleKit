@@ -11,6 +11,15 @@
 		100000000000000000000012 /* ComponentCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000022 /* ComponentCatalog.swift */; };
 		100000000000000000000013 /* AltitudeDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000023 /* AltitudeDemo.swift */; };
 		100000000000000000000019 /* InteractionDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000029 /* InteractionDemo.swift */; };
+		10000000000000000000001A /* ConfirmationDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000002A /* ConfirmationDemo.swift */; };
+		10000000000000000000001B /* BadgePickerDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000002B /* BadgePickerDemo.swift */; };
+		10000000000000000000001C /* CardStackDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000002C /* CardStackDemo.swift */; };
+		10000000000000000000001D /* ArcIconPickerDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000002D /* ArcIconPickerDemo.swift */; };
+		10000000000000000000001E /* NotificationPanelDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000002E /* NotificationPanelDemo.swift */; };
+		100000000000000000000101 /* MetricEffectsDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000111 /* MetricEffectsDemo.swift */; };
+		100000000000000000000102 /* SignalEffectsDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000112 /* SignalEffectsDemo.swift */; };
+		100000000000000000000103 /* ScheduleEffectsDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000113 /* ScheduleEffectsDemo.swift */; };
+		100000000000000000000104 /* ActivityEffectsDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000114 /* ActivityEffectsDemo.swift */; };
 		100000000000000000000014 /* ComponentExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000024 /* ComponentExample.swift */; };
 		100000000000000000000016 /* AppDesignComponents in Frameworks */ = {isa = PBXBuildFile; productRef = 100000000000000000000071 /* AppDesignComponents */; };
 /* End PBXBuildFile section */
@@ -20,6 +29,15 @@
 		100000000000000000000022 /* ComponentCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComponentCatalog.swift; sourceTree = "<group>"; };
 		100000000000000000000023 /* AltitudeDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltitudeDemo.swift; sourceTree = "<group>"; };
 		100000000000000000000029 /* InteractionDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionDemo.swift; sourceTree = "<group>"; };
+		10000000000000000000002A /* ConfirmationDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmationDemo.swift; sourceTree = "<group>"; };
+		10000000000000000000002B /* BadgePickerDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgePickerDemo.swift; sourceTree = "<group>"; };
+		10000000000000000000002C /* CardStackDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardStackDemo.swift; sourceTree = "<group>"; };
+		10000000000000000000002D /* ArcIconPickerDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArcIconPickerDemo.swift; sourceTree = "<group>"; };
+		10000000000000000000002E /* NotificationPanelDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPanelDemo.swift; sourceTree = "<group>"; };
+		100000000000000000000111 /* MetricEffectsDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricEffectsDemo.swift; sourceTree = "<group>"; };
+		100000000000000000000112 /* SignalEffectsDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignalEffectsDemo.swift; sourceTree = "<group>"; };
+		100000000000000000000113 /* ScheduleEffectsDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleEffectsDemo.swift; sourceTree = "<group>"; };
+		100000000000000000000114 /* ActivityEffectsDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityEffectsDemo.swift; sourceTree = "<group>"; };
 		100000000000000000000024 /* ComponentExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComponentExample.swift; sourceTree = "<group>"; };
 		100000000000000000000026 /* MarquisAppleKitDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = MarquisAppleKitDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -52,6 +70,15 @@
 				100000000000000000000024 /* ComponentExample.swift */,
 				100000000000000000000023 /* AltitudeDemo.swift */,
 				100000000000000000000029 /* InteractionDemo.swift */,
+				10000000000000000000002A /* ConfirmationDemo.swift */,
+				10000000000000000000002B /* BadgePickerDemo.swift */,
+				10000000000000000000002C /* CardStackDemo.swift */,
+				10000000000000000000002D /* ArcIconPickerDemo.swift */,
+				10000000000000000000002E /* NotificationPanelDemo.swift */,
+				100000000000000000000111 /* MetricEffectsDemo.swift */,
+				100000000000000000000112 /* SignalEffectsDemo.swift */,
+				100000000000000000000113 /* ScheduleEffectsDemo.swift */,
+				100000000000000000000114 /* ActivityEffectsDemo.swift */,
 			);
 			path = MarquisAppleKitDemo;
 			sourceTree = "<group>";
@@ -140,6 +167,15 @@
 				100000000000000000000014 /* ComponentExample.swift in Sources */,
 				100000000000000000000013 /* AltitudeDemo.swift in Sources */,
 				100000000000000000000019 /* InteractionDemo.swift in Sources */,
+				10000000000000000000001A /* ConfirmationDemo.swift in Sources */,
+				10000000000000000000001B /* BadgePickerDemo.swift in Sources */,
+				10000000000000000000001C /* CardStackDemo.swift in Sources */,
+				10000000000000000000001D /* ArcIconPickerDemo.swift in Sources */,
+				10000000000000000000001E /* NotificationPanelDemo.swift in Sources */,
+				100000000000000000000101 /* MetricEffectsDemo.swift in Sources */,
+				100000000000000000000102 /* SignalEffectsDemo.swift in Sources */,
+				100000000000000000000103 /* ScheduleEffectsDemo.swift in Sources */,
+				100000000000000000000104 /* ActivityEffectsDemo.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

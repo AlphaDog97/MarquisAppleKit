@@ -8,6 +8,7 @@ public struct AppClockTimePickerField: View {
     @Binding private var selection: Date
     private let tint: Color?
     private let labels: AppClockTimePickerLabels
+    private let inputStyle: AppClockTimePickerInputStyle
 
     @State private var isPresented = false
 
@@ -15,12 +16,14 @@ public struct AppClockTimePickerField: View {
         title: String,
         selection: Binding<Date>,
         tint: Color? = nil,
-        labels: AppClockTimePickerLabels = .init()
+        labels: AppClockTimePickerLabels = .init(),
+        inputStyle: AppClockTimePickerInputStyle = .automatic
     ) {
         self.title = title
         self._selection = selection
         self.tint = tint
         self.labels = labels
+        self.inputStyle = inputStyle
     }
 
     public var body: some View {
@@ -42,7 +45,8 @@ public struct AppClockTimePickerField: View {
                 validRange: nil,
                 tint: tint,
                 showsDatePicker: false,
-                labels: labels
+                labels: labels,
+                inputStyle: inputStyle
             )
         }
     }
@@ -60,6 +64,7 @@ public struct AppDateTimeClockPickerField: View {
     private let validRange: ClosedRange<Date>?
     private let tint: Color?
     private let labels: AppClockTimePickerLabels
+    private let inputStyle: AppClockTimePickerInputStyle
 
     @State private var isPresented = false
 
@@ -68,13 +73,15 @@ public struct AppDateTimeClockPickerField: View {
         selection: Binding<Date>,
         validRange: ClosedRange<Date>? = nil,
         tint: Color? = nil,
-        labels: AppClockTimePickerLabels = .init()
+        labels: AppClockTimePickerLabels = .init(),
+        inputStyle: AppClockTimePickerInputStyle = .automatic
     ) {
         self.title = title
         self._selection = selection
         self.validRange = validRange
         self.tint = tint
         self.labels = labels
+        self.inputStyle = inputStyle
     }
 
     public var body: some View {
@@ -96,7 +103,8 @@ public struct AppDateTimeClockPickerField: View {
                 validRange: validRange,
                 tint: tint,
                 showsDatePicker: true,
-                labels: labels
+                labels: labels,
+                inputStyle: inputStyle
             )
         }
     }
@@ -113,6 +121,7 @@ public struct AppCompactClockTimePickerButton: View {
     @Binding private var selection: Date
     private let tint: Color?
     private let labels: AppClockTimePickerLabels
+    private let inputStyle: AppClockTimePickerInputStyle
 
     @State private var isPresented = false
 
@@ -120,12 +129,14 @@ public struct AppCompactClockTimePickerButton: View {
         title: String,
         selection: Binding<Date>,
         tint: Color? = nil,
-        labels: AppClockTimePickerLabels = .init()
+        labels: AppClockTimePickerLabels = .init(),
+        inputStyle: AppClockTimePickerInputStyle = .automatic
     ) {
         self.title = title
         self._selection = selection
         self.tint = tint
         self.labels = labels
+        self.inputStyle = inputStyle
     }
 
     public var body: some View {
@@ -139,7 +150,11 @@ public struct AppCompactClockTimePickerButton: View {
                 .padding(.horizontal, AppSpacing.small)
                 .padding(.vertical, AppSpacing.extraSmall)
                 .background(accent.opacity(0.14), in: Capsule())
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
         }
+        .accessibilityLabel(title)
+        .accessibilityValue(formattedTime(selection))
         .buttonStyle(.plain)
         .sheet(isPresented: $isPresented) {
             AppClockTimePickerSheet(
@@ -148,7 +163,8 @@ public struct AppCompactClockTimePickerButton: View {
                 validRange: nil,
                 tint: tint,
                 showsDatePicker: false,
-                labels: labels
+                labels: labels,
+                inputStyle: inputStyle
             )
         }
     }
@@ -162,6 +178,8 @@ private struct AppClockPickerFieldLabel: View {
     @Environment(\.appTheme) private var theme
 
     let title: String
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     let primaryText: String
     let secondaryText: String?
     let accent: Color
@@ -173,7 +191,10 @@ private struct AppClockPickerFieldLabel: View {
                     .appTextStyle(.metadata)
                     .foregroundStyle(theme.textSecondary)
 
-                HStack(alignment: .lastTextBaseline, spacing: AppSpacing.small) {
+                let layout = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.extraSmall))
+                    : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: AppSpacing.small))
+                layout {
                     Text(primaryText)
                         .appTextStyle(.cardTitle)
                         .foregroundStyle(theme.textPrimary)
@@ -192,6 +213,7 @@ private struct AppClockPickerFieldLabel: View {
             Image(systemName: "chevron.down")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(theme.textSecondary)
+                .accessibilityHidden(true)
         }
         .padding(AppSpacing.medium)
         .background(theme.surface, in: RoundedRectangle(cornerRadius: AppRadius.medium, style: .continuous))

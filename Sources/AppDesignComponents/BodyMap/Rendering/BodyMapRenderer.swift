@@ -5,6 +5,7 @@ import UIKit
 #endif
 
 struct BodyMapRenderer: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.bodyMapRenderingMode) private var renderingMode
     @Environment(\.bodyMapInitialPresentation) private var initialPresentation
 
@@ -40,7 +41,12 @@ struct BodyMapRenderer: View {
     }
 
     var body: some View {
-        HStack(spacing: 16) {
+        let layout = switch configuration.layout {
+        case .horizontal: AnyLayout(HStackLayout(spacing: configuration.spacing))
+        case .vertical: AnyLayout(VStackLayout(spacing: configuration.spacing))
+        }
+
+        return layout {
             ForEach(BodyMapAnatomySide.allCases, id: \.rawValue) { side in
                 renderedSide(side)
             }
@@ -57,7 +63,7 @@ struct BodyMapRenderer: View {
         }
 #endif
         .animation(
-            animation.enabled
+            animation.enabled && !reduceMotion
                 ? .easeInOut(duration: animation.transitionDuration)
                 : nil,
             value: animationValues
@@ -199,14 +205,14 @@ struct BodyMapRenderer: View {
 
         switch initialPresentation {
         case .placeholder:
-            withAnimation(.smooth(duration: 0.20, extraBounce: 0)) {
-                presentedSides.insert(side.rawValue)
+            withAnimation(reduceMotion ? nil : .smooth(duration: 0.20, extraBounce: 0)) {
+                _ = presentedSides.insert(side.rawValue)
             }
         case .completeFrame:
             var transaction = Transaction(animation: nil)
             transaction.disablesAnimations = true
             withTransaction(transaction) {
-                presentedSides.insert(side.rawValue)
+                _ = presentedSides.insert(side.rawValue)
             }
         }
     }

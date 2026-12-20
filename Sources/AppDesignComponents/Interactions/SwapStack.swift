@@ -5,6 +5,8 @@ public struct SwapStack<First: View, Second: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding private var isSwapped: Bool
 
+    private let spacing: CGFloat
+    private let secondaryOpacity: Double
     private let swapLabel: Text
     private let first: First
     private let second: Second
@@ -12,18 +14,23 @@ public struct SwapStack<First: View, Second: View>: View {
     public init(
         isSwapped: Binding<Bool>,
         swapLabel: Text,
+        spacing: CGFloat = 20,
+        secondaryOpacity: Double = 0.55,
         @ViewBuilder first: () -> First,
         @ViewBuilder second: () -> Second
     ) {
         _isSwapped = isSwapped
         self.swapLabel = swapLabel
+        precondition((0...1).contains(secondaryOpacity))
+        self.spacing = spacing
+        self.secondaryOpacity = secondaryOpacity
         self.first = first()
         self.second = second()
     }
 
     public var body: some View {
         HStack(spacing: 4) {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: spacing) {
                 // Identity follows the content so local state survives a swap.
                 ForEach([isSwapped, !isSwapped], id: \.self) { showsSecond in
                     Group {
@@ -34,7 +41,7 @@ public struct SwapStack<First: View, Second: View>: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .opacity(showsSecond ? 0.55 : 1)
+                    .opacity(showsSecond ? secondaryOpacity : 1)
                     .zIndex(showsSecond ? 0 : 1)
                 }
             }

@@ -13,7 +13,7 @@ struct ActionPromptCard: View {
     var body: some View {
         ScrollView {
             VStack(spacing: AppSpacing.medium) {
-                icon
+                if prompt.showsIcon { icon }
                 copy
                 actionList
             }
@@ -70,6 +70,7 @@ struct ActionPromptCard: View {
                 .appTextStyle(.sectionTitle)
                 .foregroundStyle(theme.textPrimary)
                 .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused(titleIsFocused)
 
             if let message = prompt.message {

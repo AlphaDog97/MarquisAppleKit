@@ -17,7 +17,7 @@ struct ComponentExample: View {
     @State private var isSharePresented = false
 
     var body: some View {
-        if isThumbnail || [.coachMarks, .actionPrompt, .altitude].contains(component) {
+        if isThumbnail || [.coachMarks, .actionPrompt, .altitude, .confirmation, .badgePicker, .notificationPanel].contains(component) {
             example
         } else {
             ScrollView {
@@ -38,8 +38,20 @@ struct ComponentExample: View {
                 isThumbnail: isThumbnail,
                 isVisible: isVisible
             )
+        case .confirmation:
+            ConfirmationDemo(isThumbnail: isThumbnail)
+        case .badgePicker:
+            BadgePickerDemo(isThumbnail: isThumbnail)
+        case .cardStack:
+            CardStackDemo(isThumbnail: isThumbnail)
+        case .arcIconPicker:
+            ArcIconPickerDemo()
         case .primaryButton:
-            PrimaryButton(isComplete ? "Completed" : "Continue") {
+            PrimaryButton(
+                isComplete ? "Completed" : "Continue",
+                systemImage: isComplete ? "checkmark" : "arrow.forward",
+                expandsHorizontally: isThumbnail
+            ) {
                 isComplete.toggle()
             }
         case .cardContainer:
@@ -68,7 +80,11 @@ struct ComponentExample: View {
             }
         case .settingsRow:
             CardContainer {
-                SettingsRow(systemImage: "bell", title: "Reminders") {
+                SettingsRow(
+                    systemImage: "bell",
+                    title: "Reminders",
+                    subtitle: isThumbnail ? nil : "Get notified about saved routes."
+                ) {
                     Toggle("Reminders", isOn: $notificationsEnabled)
                         .labelsHidden()
                 }
@@ -89,7 +105,7 @@ struct ComponentExample: View {
                 AppClockTimePickerField(title: "Start time", selection: $time)
             }
         case .loading:
-            LoadingStateView("Loading routes…")
+            LoadingStateView("Loading routes…", progress: isThumbnail ? nil : 0.65)
                 .frame(minHeight: 160)
         case .empty:
             EmptyStateView(
@@ -97,6 +113,8 @@ struct ComponentExample: View {
                 title: "No saved routes",
                 message: "Saved routes appear here."
             )
+        case .notificationPanel:
+            NotificationPanelDemo(isThumbnail: isThumbnail)
         case .coachMarks:
             coachExample
         case .actionPrompt:
@@ -112,6 +130,30 @@ struct ComponentExample: View {
             .frame(height: isThumbnail ? 260 : 360)
         case .altitude:
             AltitudeDemo(isThumbnail: isThumbnail, isVisible: isVisible)
+        case .selectableBarChart:
+            MetricEffectsDemo(effect: .barChart, isThumbnail: isThumbnail, isVisible: isVisible)
+        case .segmentedProgress:
+            MetricEffectsDemo(effect: .segmentedProgress, isThumbnail: isThumbnail, isVisible: isVisible)
+        case .intensityGauge:
+            MetricEffectsDemo(effect: .zoneGauge, isThumbnail: isThumbnail, isVisible: isVisible)
+        case .bearing:
+            SignalEffectsDemo(effect: .bearing, isThumbnail: isThumbnail, isVisible: isVisible)
+        case .liveCaptions:
+            SignalEffectsDemo(effect: .captions, isThumbnail: isThumbnail, isVisible: isVisible)
+        case .voiceActivity:
+            SignalEffectsDemo(effect: .voiceActivity, isThumbnail: isThumbnail, isVisible: isVisible)
+        case .arcProgress:
+            ScheduleEffectsDemo(effect: .arcProgress, isThumbnail: isThumbnail, isVisible: isVisible)
+        case .scheduleTimeline:
+            ScheduleEffectsDemo(effect: .timeline, isThumbnail: isThumbnail, isVisible: isVisible)
+        case .swipeInbox:
+            ActivityEffectsDemo(effect: .inbox, isThumbnail: isThumbnail, isVisible: isVisible)
+        case .elapsedTime:
+            ActivityEffectsDemo(effect: .timer, isThumbnail: isThumbnail, isVisible: isVisible)
+        case .streakHeatmap:
+            ActivityEffectsDemo(effect: .streak, isThumbnail: isThumbnail, isVisible: isVisible)
+        case .progressChecklist:
+            ActivityEffectsDemo(effect: .checklist, isThumbnail: isThumbnail, isVisible: isVisible)
         }
     }
 

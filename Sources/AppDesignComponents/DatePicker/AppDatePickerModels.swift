@@ -37,19 +37,25 @@ public struct AppDatePickerLabels {
     public let monthLabel: String
     public let yearLabel: String
     public let doneAccessibilityLabel: String
+    public let previousMonth: String
+    public let nextMonth: String
 
     public init(
         rangeToggleTitle: String = "Select range",
         monthPickerTitle: String = "Choose month",
         monthLabel: String = "Month",
         yearLabel: String = "Year",
-        doneAccessibilityLabel: String = "Done"
+        doneAccessibilityLabel: String = "Done",
+        previousMonth: String = "Previous month",
+        nextMonth: String = "Next month"
     ) {
         self.rangeToggleTitle = rangeToggleTitle
         self.monthPickerTitle = monthPickerTitle
         self.monthLabel = monthLabel
         self.yearLabel = yearLabel
         self.doneAccessibilityLabel = doneAccessibilityLabel
+        self.previousMonth = previousMonth
+        self.nextMonth = nextMonth
     }
 }
 

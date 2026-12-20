@@ -30,6 +30,7 @@ public struct CoachMarkStep: Identifiable {
     public let iconSystemName: String?
     public let preferredPlacement: CoachMarkPlacement
     public let accent: Color?
+    public let showsSkip: Bool
     public let spotlightPadding: CGFloat
     public let spotlightCornerRadius: CGFloat
 
@@ -42,7 +43,8 @@ public struct CoachMarkStep: Identifiable {
         preferredPlacement: CoachMarkPlacement = .automatic,
         accent: Color? = nil,
         spotlightPadding: CGFloat = 10,
-        spotlightCornerRadius: CGFloat = 12
+        spotlightCornerRadius: CGFloat = 12,
+        showsSkip: Bool = true
     ) {
         precondition(!id.isEmpty, "Coach mark step IDs cannot be empty")
         precondition(spotlightPadding >= 0, "Spotlight padding cannot be negative")
@@ -55,6 +57,7 @@ public struct CoachMarkStep: Identifiable {
         self.iconSystemName = iconSystemName
         self.preferredPlacement = preferredPlacement
         self.accent = accent
+        self.showsSkip = showsSkip
         self.spotlightPadding = spotlightPadding
         self.spotlightCornerRadius = spotlightCornerRadius
     }

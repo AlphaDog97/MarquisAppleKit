@@ -27,6 +27,8 @@ struct ActionPromptButton: View {
             Text(action.title)
                 .appTextStyle(.control)
                 .foregroundStyle(foreground)
+                .multilineTextAlignment(.center)
+                .padding(.vertical, AppSpacing.small)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .padding(.horizontal, AppSpacing.medium)
                 .background(
@@ -41,7 +43,7 @@ struct ActionPromptButton: View {
                         cornerRadius: AppRadius.medium,
                         style: .continuous
                     )
-                    .stroke(border, lineWidth: 1)
+                    .strokeBorder(border, lineWidth: 1)
                 }
         }
         .buttonStyle(.plain)

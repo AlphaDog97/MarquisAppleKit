@@ -2,6 +2,7 @@ import AppDesignTokens
 import SwiftUI
 
 struct AppDatePickerMonthSelector: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Binding var year: Int
     @Binding var month: Int
 
@@ -12,8 +13,12 @@ struct AppDatePickerMonthSelector: View {
     let onConfirm: () -> Void
 
     var body: some View {
-        NavigationStack {
-            HStack(spacing: AppSpacing.large) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.medium))
+            : AnyLayout(HStackLayout(spacing: AppSpacing.large))
+
+        return NavigationStack {
+            layout {
                 Picker(labels.monthLabel, selection: $month) {
                     ForEach(1...12, id: \.self) { month in
                         if let date = calendar.date(
@@ -52,7 +57,7 @@ private extension View {
     @ViewBuilder
     func appDatePickerPresentation() -> some View {
         #if os(iOS)
-        presentationDetents([.fraction(0.32)])
+        presentationDetents([.fraction(0.32), .large])
             .presentationDragIndicator(.visible)
         #else
         self

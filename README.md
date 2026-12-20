@@ -66,6 +66,21 @@ AppDesignComponents
 
 Demo 支持 iOS 17+，直接引用本仓库的 `AppDesignComponents` Product。Components 首页按类别展示组件预览卡片，点按卡片可体验完整示例。`Interactions` 分组自动演示 `SwapStack` 和 `ConfettiButton`，进入详情可交换语言或点按 Add 和 Reset 重播彩纸。Altitude 卡片会直接播放海拔读数和刻度尺的联动动效。
 
+`Motion & Data` 分组按录屏顺序展示 12 个示例：
+
+1. 可选柱状图、分段进度条、区间强度仪表。
+2. 方位与距离指示器、实时字幕、语音活动指示器。
+3. 弧形轨迹进度、横向日程时间轴。
+4. 滑动收件箱、计时与进度、连续记录热力格、进度清单。
+
+### 按场景配置组件
+
+- 紧凑卡片或工具区可设置 `CardContainer` 和 `PrimaryButton` 的 `expandsHorizontally: false`。`SettingsRow` 可用 `axis: .vertical` 将控件排到说明文字下方。
+- 列表内可用 `LoadingStateView(progress:)` 显示确定进度，用 `NotificationPanel(maximumContentHeight:)` 限制列表高度，并通过 `ProgressChecklist(allowsEditing: false)` 展示只读清单。
+- 对比多组数据时可给 `SelectableBarChart` 设定一致的 `maximumValue`。日程时间轴可调整 `hourWidth`、初始滚动位置和时间标签。
+- `AppDatePicker` 可指定 `initialMonth` 或关闭滑动翻月。时间选择器可通过 `inputStyle` 选用表盘或系统控件，默认在 VoiceOver 或无障碍字号下使用系统控件。
+- 狭窄容器可使用 `BodyMapConfiguration(layout: .vertical)`。分享预览图和导出图可一起隐藏品牌区，分享面板可独立隐藏保存按钮。
+
 ## 安装
 
 在 Xcode 中选择：

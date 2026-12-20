@@ -3,6 +3,8 @@ import SwiftUI
 
 public struct AppDatePicker: View {
     @Environment(\.appTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.calendar) private var calendar
 
     @Binding private var beginDate: Date?
@@ -14,6 +16,7 @@ public struct AppDatePicker: View {
     private let maximumDate: Date?
     private let excludedDates: [Date]
     private let firstWeekday: Int?
+    private let allowsMonthPaging: Bool
     private let showsDateRangeToggle: Bool
     private let labels: AppDatePickerLabels
     private let decorations: [Date: AppDatePickerDecoration]
@@ -21,6 +24,7 @@ public struct AppDatePicker: View {
     private let yearRange: ClosedRange<Int>?
     private let onVisibleMonthChange: ((Date) -> Void)?
 
+    @ScaledMetric(relativeTo: .body) private var dayHeight: CGFloat = 44
     @State private var referenceMonth: Date
     @State private var pageOffset = 0
     @State private var showsMonthPicker = false
@@ -41,6 +45,8 @@ public struct AppDatePicker: View {
         decorations: [Date: AppDatePickerDecoration] = [:],
         monthSummary: [AppDatePickerSummaryItem] = [],
         yearRange: ClosedRange<Int>? = nil,
+        initialMonth: Date? = nil,
+        allowsMonthPaging: Bool = true,
         onVisibleMonthChange: ((Date) -> Void)? = nil
     ) {
         self._beginDate = beginDate
@@ -51,6 +57,7 @@ public struct AppDatePicker: View {
         self.maximumDate = maximumDate
         self.excludedDates = excludedDates
         self.firstWeekday = firstWeekday
+        self.allowsMonthPaging = allowsMonthPaging
         self.showsDateRangeToggle = showsDateRangeToggle
         self.labels = labels
         self.decorations = decorations
@@ -58,11 +65,10 @@ public struct AppDatePicker: View {
         self.yearRange = yearRange
         self.onVisibleMonthChange = onVisibleMonthChange
 
-        let initialDate = beginDate.wrappedValue ?? Date()
+        let initialDate = initialMonth ?? beginDate.wrappedValue ?? .now
         let initialCalendar = Calendar.autoupdatingCurrent
         let components = initialCalendar.dateComponents([.year, .month], from: initialDate)
-        let month = initialCalendar.date(from: components) ?? initialDate
-        self._referenceMonth = State(initialValue: month)
+        self._referenceMonth = State(initialValue: initialDate)
         self._monthPickerYear = State(
             initialValue: components.year ?? initialCalendar.component(.year, from: initialDate)
         )
@@ -98,11 +104,7 @@ public struct AppDatePicker: View {
         .sheet(isPresented: $showsMonthPicker) {
             monthPickerSheet
         }
-        .onAppear {
-            syncMonthPickerState()
-            onVisibleMonthChange?(visibleMonth)
-        }
-        .onChange(of: pageOffset) { _, _ in
+        .onChange(of: visibleMonth, initial: true) { _, _ in
             syncMonthPickerState()
             onVisibleMonthChange?(visibleMonth)
         }
@@ -113,7 +115,11 @@ public struct AppDatePicker: View {
     }
 
     private var header: some View {
-        HStack(spacing: AppSpacing.small) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.extraSmall))
+            : AnyLayout(HStackLayout(spacing: AppSpacing.small))
+
+        return layout {
             Button {
                 syncMonthPickerState()
                 showsMonthPicker = true
@@ -126,25 +132,26 @@ public struct AppDatePicker: View {
                     Image(systemName: "chevron.down")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(theme.textSecondary)
+                        .accessibilityHidden(true)
                 }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
 
-            Spacer()
-
             HStack(spacing: AppSpacing.extraSmall) {
-                monthNavigationButton(systemImage: "chevron.left", delta: -1)
-                monthNavigationButton(systemImage: "chevron.right", delta: 1)
+                monthNavigationButton(systemImage: "chevron.backward", delta: -1, label: labels.previousMonth)
+                monthNavigationButton(systemImage: "chevron.forward", delta: 1, label: labels.nextMonth)
             }
         }
     }
 
-    private func monthNavigationButton(systemImage: String, delta: Int) -> some View {
+    private func monthNavigationButton(systemImage: String, delta: Int, label: String) -> some View {
         let targetOffset = pageOffset + delta
 
         return Button {
             guard (-120...120).contains(targetOffset) else { return }
-            withAnimation(AppMotion.standard) {
+            withAnimation(reduceMotion ? nil : AppMotion.standard) {
                 pageOffset = targetOffset
             }
         } label: {
@@ -153,10 +160,13 @@ public struct AppDatePicker: View {
                 .foregroundStyle(theme.textSecondary)
                 .frame(width: 36, height: 36)
                 .background(theme.surface, in: Circle())
-                .overlay(Circle().stroke(theme.border, lineWidth: 1))
+                .overlay(Circle().strokeBorder(theme.border))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(!(-120...120).contains(targetOffset))
+        .accessibilityLabel(label)
     }
 
     private var summaryRow: some View {
@@ -188,23 +198,32 @@ public struct AppDatePicker: View {
     @ViewBuilder
     private var monthPager: some View {
         #if os(iOS)
-        TabView(selection: $pageOffset) {
-            ForEach(-120...120, id: \.self) { offset in
-                monthGrid(for: month(at: offset))
-                    .tag(offset)
+        if allowsMonthPaging {
+            TabView(selection: $pageOffset) {
+                ForEach(-120...120, id: \.self) { offset in
+                    monthGrid(for: month(at: offset))
+                        .frame(maxHeight: .infinity, alignment: .top)
+                        .tag(offset)
+                }
             }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .frame(height: monthGridHeight, alignment: .top)
+        } else {
+            monthGrid(for: visibleMonth)
+                .frame(minHeight: monthGridHeight, alignment: .top)
         }
-        .tabViewStyle(.page(indexDisplayMode: .never))
-        .frame(height: 320)
         #else
         monthGrid(for: visibleMonth)
-            .frame(height: 320)
+            .frame(minHeight: monthGridHeight, alignment: .top)
         #endif
     }
+
+    private var monthGridHeight: CGFloat { 6 * dayHeight + 5 * AppSpacing.extraSmall }
 
     private func monthGrid(for month: Date) -> some View {
         AppDatePickerMonthGrid(
             month: month,
+            dayHeight: dayHeight,
             calendar: calendar,
             firstWeekday: firstWeekday,
             beginDate: beginDate,
@@ -295,6 +314,5 @@ public struct AppDatePicker: View {
 
         referenceMonth = month
         pageOffset = 0
-        onVisibleMonthChange?(month)
     }
 }

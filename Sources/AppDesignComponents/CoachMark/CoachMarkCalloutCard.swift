@@ -4,6 +4,7 @@ import SwiftUI
 
 struct CoachMarkCalloutCard: View {
     @Environment(\.appTheme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AccessibilityFocusState private var titleIsFocused: Bool
 
     let step: CoachMarkStep
@@ -75,6 +76,7 @@ struct CoachMarkCalloutCard: View {
                 Text(step.title)
                     .appTextStyle(.cardTitle)
                     .foregroundStyle(theme.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused($titleIsFocused)
 
                 Text(step.message)
@@ -86,20 +88,29 @@ struct CoachMarkCalloutCard: View {
     }
 
     private var actions: some View {
-        HStack(spacing: AppSpacing.small) {
-            Button {
-                HapticFeedback.selection()
-                onSkip()
-            } label: {
-                Text(labels.skip)
-                    .appTextStyle(.control)
-                    .foregroundStyle(theme.textSecondary)
-                    .frame(minHeight: 44)
-                    .padding(.horizontal, AppSpacing.medium)
-            }
-            .buttonStyle(.plain)
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .trailing, spacing: AppSpacing.small))
+            : AnyLayout(HStackLayout(spacing: AppSpacing.small))
 
-            Spacer(minLength: AppSpacing.small)
+        return layout {
+            if step.showsSkip {
+                Button {
+                    HapticFeedback.selection()
+                    onSkip()
+                } label: {
+                    Text(labels.skip)
+                        .appTextStyle(.control)
+                        .foregroundStyle(theme.textSecondary)
+                        .frame(minHeight: 44)
+                        .padding(.horizontal, AppSpacing.medium)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+
+            if !dynamicTypeSize.isAccessibilitySize {
+                Spacer(minLength: 0)
+            }
 
             Button {
                 HapticFeedback.selection()
@@ -111,6 +122,7 @@ struct CoachMarkCalloutCard: View {
                     .frame(minHeight: 44)
                     .padding(.horizontal, AppSpacing.medium)
                     .background(accent, in: Capsule())
+                    .contentShape(Capsule())
             }
             .buttonStyle(.plain)
         }

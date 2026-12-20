@@ -3,6 +3,7 @@ import SwiftUI
 
 struct AppDatePickerMonthGrid: View {
     let month: Date
+    let dayHeight: CGFloat
     let calendar: Calendar
     let firstWeekday: Int?
     let beginDate: Date?
@@ -19,12 +20,14 @@ struct AppDatePickerMonthGrid: View {
     var body: some View {
         LazyVGrid(columns: weekdayColumns, spacing: AppSpacing.extraSmall) {
             ForEach(0..<leadingSpaceCount, id: \.self) { _ in
-                Color.clear.frame(height: 48)
+                Color.clear.frame(height: dayHeight).accessibilityHidden(true)
             }
 
             ForEach(days, id: \.self) { date in
                 AppDatePickerDayCell(
                     day: calendar.component(.day, from: date),
+                    date: date,
+                    dayHeight: dayHeight,
                     isToday: calendar.isDateInToday(date),
                     isEndpoint: isEndpoint(date),
                     isInRange: isInSelectedRange(date),
