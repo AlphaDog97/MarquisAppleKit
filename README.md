@@ -174,6 +174,36 @@ struct ExampleView: View {
 }
 ```
 
+### 内容换位与完成反馈
+
+`SwapStack` 支持两段自定义内容。切换顺序时，第一段始终保留高亮和自身状态。
+`ConfettiButton` 在 `isCompleted` 从 false 变为 true 时播放一次彩纸并禁用按钮。
+异步操作应在成功后更新状态。父视图裁剪会限制彩纸范围。两个组件都响应系统的“减弱动态效果”。
+
+```swift
+import AppDesignComponents
+import SwiftUI
+
+struct InteractionExample: View {
+    @State private var swapped = false
+    @State private var added = false
+
+    var body: some View {
+        VStack {
+            SwapStack(isSwapped: $swapped, swapLabel: Text("交换语言")) {
+                Text("Where is the station?")
+            } second: {
+                Text("¿Dónde está la estación?")
+            }
+            ConfettiButton(Text("添加"), completedTitle: Text("已添加"), isCompleted: added) {
+                added = true
+            }
+        }
+        .tint(.orange)
+    }
+}
+```
+
 ## Coach Mark 聚光灯引导
 
 Coach Mark 源自 GoalMaster `vibe` 分支的页面级引导体系。公共包只负责目标注册、聚光灯、引导卡片和步骤推进；是否展示、版本号、完成状态和持久化由具体 App 决定。

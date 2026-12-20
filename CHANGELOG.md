@@ -8,6 +8,8 @@
 
 ### Added
 
+- 新增支持上下换位的 `SwapStack` 和带彩纸反馈的 `ConfettiButton`。
+
 - 初始化 `AppCore`、`AppDesignTokens` 和 `AppDesignComponents`。
 - 增加基础单元测试与接入文档。
 - 增加 App、Widget 和 Live Activity 的 Dynamic Type 语义字体角色。
