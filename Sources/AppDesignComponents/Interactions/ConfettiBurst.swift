@@ -5,19 +5,18 @@ struct ConfettiBurst: View {
     let isCompleted: Bool
 
     var body: some View {
-        Color.clear
-            .frame(width: 320, height: 320)
-            .keyframeAnimator(initialValue: 0.0, trigger: isCompleted) { _, progress in
-                Canvas { context, size in
-                    guard isCompleted, progress > 0, progress < 1 else { return }
-                    let origin = CGPoint(x: size.width / 2, y: size.height / 2)
-                    Self.draw(in: context, from: origin, progress: progress)
-                }
-            } keyframes: { _ in
-                MoveKeyframe(0.0)
-                LinearKeyframe(1.0, duration: 1.1)
+        KeyframeAnimator(initialValue: 0.0, trigger: isCompleted) { progress in
+            Canvas { context, size in
+                guard isCompleted, progress > 0, progress < 1 else { return }
+                let origin = CGPoint(x: size.width / 2, y: size.height / 2)
+                Self.draw(in: context, from: origin, progress: progress)
             }
-
+            // Size the drawing surface itself. The overlay proposes only the button's bounds.
+            .frame(width: 400, height: 400)
+        } keyframes: { _ in
+            MoveKeyframe(0.0)
+            LinearKeyframe(1.0, duration: 1.1)
+        }
     }
 
     // Stable velocities keep every piece on one trajectory across redraws.
@@ -25,17 +24,17 @@ struct ConfettiBurst: View {
         let colors: [Color] = [.orange, .red, .white, .pink, .yellow]
         let piece = Path(roundedRect: CGRect(x: -2, y: -4, width: 4, height: 8), cornerRadius: 1)
 
-        for index in 0..<20 {
+        for index in 0..<24 {
             let t = progress - Double(index % 4) * 0.015
             guard t > 0 else { continue }
 
-            let velocityX = Double(index * 73 % 241) - 120
-            let velocityY = 195 + Double(index * 47 % 190)
+            let velocityX = Double(index * 137 % 381) - 190
+            let velocityY = 300 + Double(index * 47 % 221)
             var fragment = context
             fragment.opacity = min(1, (1 - progress) * 3)
             fragment.translateBy(
                 x: origin.x + velocityX * t,
-                y: origin.y - velocityY * t + 335 * t * t
+                y: origin.y - velocityY * t + 390 * t * t
             )
             fragment.rotate(by: .radians(Double(index) + t * Double(8 + index)))
             fragment.scaleBy(x: cos(t * 13 + Double(index)), y: 1)
