@@ -8,6 +8,8 @@
 
 ### Added
 
+- 新增 `SwapStack` 和 `ConfettiButton`，在 iOS Demo 中提供动态缩略图和交互示例。
+
 - 初始化 `AppCore`、`AppDesignTokens` 和 `AppDesignComponents`。
 - 增加基础单元测试与接入文档。
 - 增加 App、Widget 和 Live Activity 的 Dynamic Type 语义字体角色。

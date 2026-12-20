@@ -64,7 +64,7 @@ AppDesignComponents
 
 在 Xcode 中打开 [MarquisAppleKitDemo.xcodeproj](Demo/MarquisAppleKitDemo.xcodeproj)，选择 `MarquisAppleKitDemo` Scheme。真机运行时，在 Signing & Capabilities 中选择自己的 Team。
 
-Demo 支持 iOS 17+，直接引用本仓库的 `AppDesignComponents` Product。Components 首页按类别展示组件预览卡片，点按卡片可体验完整示例。Altitude 卡片会直接播放海拔读数和刻度尺的联动动效。
+Demo 支持 iOS 17+，直接引用本仓库的 `AppDesignComponents` Product。Components 首页按类别展示组件预览卡片，点按卡片可体验完整示例。`Interactions` 分组自动演示 `SwapStack` 和 `ConfettiButton`，进入详情可交换语言或点按 Add 和 Reset 重播彩纸。Altitude 卡片会直接播放海拔读数和刻度尺的联动动效。
 
 ## 安装
 
@@ -176,6 +176,36 @@ struct ExampleView: View {
             }
         }
         .padding(AppSpacing.large)
+    }
+}
+```
+
+### 内容换位与完成反馈
+
+`SwapStack` 支持两段自定义内容。切换顺序时，第一段始终保留高亮和自身状态。
+`ConfettiButton` 在 `isCompleted` 从 false 变为 true 时播放一次彩纸并禁用按钮。
+异步操作应在成功后更新状态。父视图裁剪会限制彩纸范围。两个组件都响应系统的“减弱动态效果”。
+
+```swift
+import AppDesignComponents
+import SwiftUI
+
+struct InteractionExample: View {
+    @State private var swapped = false
+    @State private var added = false
+
+    var body: some View {
+        VStack {
+            SwapStack(isSwapped: $swapped, swapLabel: Text("交换语言")) {
+                Text("Where is the station?")
+            } second: {
+                Text("¿Dónde está la estación?")
+            }
+            ConfettiButton(Text("添加"), completedTitle: Text("已添加"), isCompleted: added) {
+                added = true
+            }
+        }
+        .tint(.orange)
     }
 }
 ```

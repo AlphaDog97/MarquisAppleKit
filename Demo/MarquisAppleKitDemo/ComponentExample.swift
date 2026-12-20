@@ -32,6 +32,12 @@ struct ComponentExample: View {
     @ViewBuilder
     private var example: some View {
         switch component {
+        case .swapStack, .confettiButton:
+            InteractionDemo(
+                example: component == .swapStack ? .swap : .confetti,
+                isThumbnail: isThumbnail,
+                isVisible: isVisible
+            )
         case .primaryButton:
             PrimaryButton(isComplete ? "Completed" : "Continue") {
                 isComplete.toggle()

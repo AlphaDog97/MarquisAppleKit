@@ -105,6 +105,8 @@ enum CatalogComponent: String, Identifiable {
     case actionPrompt = "Action Prompt"
     case sharePreview = "Share Preview"
     case bodyMap = "Body Map"
+    case swapStack = "Swap Stack"
+    case confettiButton = "Confetti Button"
     case altitude = "Altitude"
 
     var id: Self { self }
@@ -114,6 +116,7 @@ enum CatalogComponent: String, Identifiable {
         case .datePicker: CGSize(width: 320, height: 380)
         case .coachMarks: CGSize(width: 290, height: 290)
         case .bodyMap: CGSize(width: 225, height: 260)
+        case .swapStack, .confettiButton: CGSize(width: 280, height: 248)
         case .altitude: CGSize(width: 250, height: 256)
         default: CGSize(width: 250, height: 192)
         }
@@ -122,6 +125,7 @@ enum CatalogComponent: String, Identifiable {
 
 private enum ComponentGroup: String, CaseIterable, Identifiable {
     case controls = "Controls & Layout"
+    case interactions = "Interactions"
     case pickers = "Date & Time"
     case states = "Content States"
     case presentations = "Presentations"
@@ -132,6 +136,7 @@ private enum ComponentGroup: String, CaseIterable, Identifiable {
     var components: [CatalogComponent] {
         switch self {
         case .controls: [.primaryButton, .cardContainer, .interactiveGlass, .settingsRow, .metricRow]
+        case .interactions: [.swapStack, .confettiButton]
         case .pickers: [.datePicker, .clockPicker]
         case .states: [.loading, .empty]
         case .presentations: [.coachMarks, .actionPrompt, .sharePreview]

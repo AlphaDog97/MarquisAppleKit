@@ -10,6 +10,7 @@
 		100000000000000000000011 /* MarquisAppleKitDemoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000021 /* MarquisAppleKitDemoApp.swift */; };
 		100000000000000000000012 /* ComponentCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000022 /* ComponentCatalog.swift */; };
 		100000000000000000000013 /* AltitudeDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000023 /* AltitudeDemo.swift */; };
+		100000000000000000000019 /* InteractionDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000029 /* InteractionDemo.swift */; };
 		100000000000000000000014 /* ComponentExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000024 /* ComponentExample.swift */; };
 		100000000000000000000016 /* AppDesignComponents in Frameworks */ = {isa = PBXBuildFile; productRef = 100000000000000000000071 /* AppDesignComponents */; };
 /* End PBXBuildFile section */
@@ -18,6 +19,7 @@
 		100000000000000000000021 /* MarquisAppleKitDemoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarquisAppleKitDemoApp.swift; sourceTree = "<group>"; };
 		100000000000000000000022 /* ComponentCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComponentCatalog.swift; sourceTree = "<group>"; };
 		100000000000000000000023 /* AltitudeDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltitudeDemo.swift; sourceTree = "<group>"; };
+		100000000000000000000029 /* InteractionDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionDemo.swift; sourceTree = "<group>"; };
 		100000000000000000000024 /* ComponentExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComponentExample.swift; sourceTree = "<group>"; };
 		100000000000000000000026 /* MarquisAppleKitDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = MarquisAppleKitDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -49,6 +51,7 @@
 				100000000000000000000022 /* ComponentCatalog.swift */,
 				100000000000000000000024 /* ComponentExample.swift */,
 				100000000000000000000023 /* AltitudeDemo.swift */,
+				100000000000000000000029 /* InteractionDemo.swift */,
 			);
 			path = MarquisAppleKitDemo;
 			sourceTree = "<group>";
@@ -136,6 +139,7 @@
 				100000000000000000000012 /* ComponentCatalog.swift in Sources */,
 				100000000000000000000014 /* ComponentExample.swift in Sources */,
 				100000000000000000000013 /* AltitudeDemo.swift in Sources */,
+				100000000000000000000019 /* InteractionDemo.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
