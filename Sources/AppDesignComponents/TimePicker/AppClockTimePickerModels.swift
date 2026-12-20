@@ -1,5 +1,11 @@
 import Foundation
 
+public enum AppClockTimePickerInputStyle: Sendable {
+    case automatic
+    case dial
+    case system
+}
+
 public struct AppClockTimePickerLabels {
     public let hourAccessibilityLabel: String
     public let minuteAccessibilityLabel: String

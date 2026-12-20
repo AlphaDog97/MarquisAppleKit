@@ -14,6 +14,8 @@ struct BodyMapMaskTextureSet {
 }
 
 enum BodyMapMaskPrewarmer {
+    private static let coordinator = BodyMapMaskPrewarmCoordinator()
+
     static func prewarm(
         model: BodyMapModel,
         side: BodyMapAnatomySide,
@@ -25,9 +27,27 @@ enum BodyMapMaskPrewarmer {
             bundle: bundle
         )
 
-        try await Task.detached(priority: .utility) {
+        let key = "\(bundle.bundlePath)|\(model.resourcePrefix)|\(side.rawValue)"
+        try await coordinator.run(key: key, job: job)
+    }
+}
+
+/// A startup prewarm and a subsequently mounted view can share the same work.
+private actor BodyMapMaskPrewarmCoordinator {
+    private var tasks: [String: Task<Void, Error>] = [:]
+
+    func run(key: String, job: BodyMapMaskPrewarmJob) async throws {
+        if let task = tasks[key] {
+            try await task.value
+            return
+        }
+
+        let task = Task.detached(priority: .utility) {
             try job.run()
-        }.value
+        }
+        tasks[key] = task
+        defer { tasks[key] = nil }
+        try await task.value
     }
 }
 

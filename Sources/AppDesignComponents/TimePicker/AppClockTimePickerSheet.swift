@@ -4,6 +4,9 @@ import SwiftUI
 struct AppClockTimePickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.calendar) private var calendar
 
     let title: String
@@ -12,29 +15,36 @@ struct AppClockTimePickerSheet: View {
     let tint: Color?
     let showsDatePicker: Bool
     let labels: AppClockTimePickerLabels
+    let inputStyle: AppClockTimePickerInputStyle
 
     @State private var phase: AppClockTimePickerPhase = .hour
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: AppSpacing.large) {
-                timeHeader
+            ScrollView {
+                VStack(spacing: AppSpacing.large) {
+                    if usesSystemPicker {
+                        systemPicker
+                            .padding(.horizontal, AppSpacing.large)
+                    } else {
+                        timeHeader
 
-                if showsDatePicker {
-                    dateSelectionRow
+                        if showsDatePicker {
+                            dateSelectionRow
+                        }
+
+                        AppClockTimePickerDial(
+                            selection: $selection,
+                            validRange: validRange,
+                            phase: $phase,
+                            tint: tint
+                        )
+                        .padding(.horizontal, AppSpacing.medium)
+                    }
                 }
-
-                AppClockTimePickerDial(
-                    selection: $selection,
-                    validRange: validRange,
-                    phase: $phase,
-                    tint: tint
-                )
-                .padding(.horizontal, AppSpacing.medium)
-
-                Spacer(minLength: 0)
+                .padding(.vertical, AppSpacing.medium)
             }
-            .padding(.top, AppSpacing.medium)
+            .scrollBounceBehavior(.basedOnSize)
             .navigationTitle(title)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -50,6 +60,28 @@ struct AppClockTimePickerSheet: View {
             }
         }
         .appClockPickerPresentation(showsDatePicker: showsDatePicker)
+    }
+
+    private var usesSystemPicker: Bool {
+        switch inputStyle {
+        case .automatic: dynamicTypeSize.isAccessibilitySize || voiceOverEnabled
+        case .dial: false
+        case .system: true
+        }
+    }
+
+    private var systemPicker: some View {
+        let components: DatePickerComponents = showsDatePicker ? [.date, .hourAndMinute] : .hourAndMinute
+
+        return Group {
+            if let validRange {
+                DatePicker(title, selection: $selection, in: validRange, displayedComponents: components)
+            } else {
+                DatePicker(title, selection: $selection, displayedComponents: components)
+            }
+        }
+        .datePickerStyle(.compact)
+        .tint(accent)
     }
 
     private var accent: Color {
@@ -123,7 +155,7 @@ struct AppClockTimePickerSheet: View {
         accessibilityLabel: String
     ) -> some View {
         Button {
-            withAnimation(AppMotion.quick) {
+            withAnimation(reduceMotion ? nil : AppMotion.quick) {
                 phase = targetPhase
             }
         } label: {
@@ -134,6 +166,8 @@ struct AppClockTimePickerSheet: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(accessibilityLabel)
+        .accessibilityValue(text)
+        .accessibilityAddTraits(phase == targetPhase ? .isSelected : [])
     }
 
     private var hour: Int {

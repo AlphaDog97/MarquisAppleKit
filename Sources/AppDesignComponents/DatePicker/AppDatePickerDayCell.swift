@@ -3,6 +3,8 @@ import SwiftUI
 
 struct AppDatePickerDayCell: View {
     let day: Int
+    let date: Date
+    let dayHeight: CGFloat
     let isToday: Bool
     let isEndpoint: Bool
     let isInRange: Bool
@@ -15,11 +17,11 @@ struct AppDatePickerDayCell: View {
     var body: some View {
         Button(action: action) {
             ZStack(alignment: .topTrailing) {
-                Text(String(day))
+                Text(day, format: .number)
                     .font(.system(.body, design: .rounded, weight: isToday ? .bold : .medium))
                     .monospacedDigit()
                     .foregroundStyle(foregroundColor)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .frame(maxWidth: .infinity, minHeight: dayHeight)
                     .background(selectionBackground)
                     .overlay(todayOutline)
 
@@ -37,8 +39,9 @@ struct AppDatePickerDayCell: View {
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
-        .accessibilityLabel(String(day))
-        .accessibilityAddTraits(isEndpoint ? .isSelected : [])
+        .accessibilityLabel(Text(date, format: .dateTime.weekday(.wide).month(.wide).day().year()))
+        .accessibilityValue(Text(decoration?.badgeText ?? ""))
+        .accessibilityAddTraits(isEndpoint || isInRange ? .isSelected : [])
     }
 
     private var foregroundColor: Color {

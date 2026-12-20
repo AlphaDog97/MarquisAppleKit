@@ -11,17 +11,26 @@ public struct InteractiveGlassCard<Content: View>: View {
     private let padding: CGFloat
     private let cornerRadius: CGFloat
     private let tint: Color?
+    private let alignment: Alignment
+    private let expandsHorizontally: Bool
+    private let isInteractive: Bool
     private let content: Content
 
     public init(
         padding: CGFloat = AppSpacing.medium,
         cornerRadius: CGFloat = AppRadius.medium,
         tint: Color? = nil,
+        alignment: Alignment = .leading,
+        expandsHorizontally: Bool = true,
+        isInteractive: Bool = true,
         @ViewBuilder content: () -> Content
     ) {
         self.padding = padding
         self.cornerRadius = cornerRadius
         self.tint = tint
+        self.alignment = alignment
+        self.expandsHorizontally = expandsHorizontally
+        self.isInteractive = isInteractive
         self.content = content()
     }
 
@@ -31,22 +40,15 @@ public struct InteractiveGlassCard<Content: View>: View {
             style: .continuous
         )
 
+        let surface = content
+            .frame(maxWidth: expandsHorizontally ? .infinity : nil, alignment: alignment)
+            .padding(padding)
+            .contentShape(shape)
+
 #if compiler(>=6.2)
-        content
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(padding)
-            .contentShape(shape)
-            .glassEffect(
-                .regular
-                    .tint(tint)
-                    .interactive(),
-                in: shape
-            )
+        surface.glassEffect(.regular.tint(tint).interactive(isInteractive), in: shape)
 #else
-        content
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(padding)
-            .contentShape(shape)
+        surface
 #endif
     }
 }

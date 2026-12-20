@@ -5,7 +5,9 @@ import UIKit
 #endif
 
 struct BodyMapRenderer: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.bodyMapRenderingMode) private var renderingMode
+    @Environment(\.bodyMapInitialPresentation) private var initialPresentation
 
     private let configuration: BodyMapConfiguration
     private let appearance: BodyMapAppearance
@@ -19,6 +21,7 @@ struct BodyMapRenderer: View {
     @State private var preparedSides: Set<String> = []
     @State private var presentedSides: Set<String> = []
     @State private var preparedPreparationID: String?
+    @State private var preparationGeneration = UUID()
 #endif
 
     init(
@@ -38,7 +41,12 @@ struct BodyMapRenderer: View {
     }
 
     var body: some View {
-        HStack(spacing: 16) {
+        let layout = switch configuration.layout {
+        case .horizontal: AnyLayout(HStackLayout(spacing: configuration.spacing))
+        case .vertical: AnyLayout(VStackLayout(spacing: configuration.spacing))
+        }
+
+        return layout {
             ForEach(BodyMapAnatomySide.allCases, id: \.rawValue) { side in
                 renderedSide(side)
             }
@@ -55,7 +63,7 @@ struct BodyMapRenderer: View {
         }
 #endif
         .animation(
-            animation.enabled
+            animation.enabled && !reduceMotion
                 ? .easeInOut(duration: animation.transitionDuration)
                 : nil,
             value: animationValues
@@ -100,15 +108,21 @@ struct BodyMapRenderer: View {
 
     @ViewBuilder
     private func stagedSide(_ side: BodyMapAnatomySide) -> some View {
+        let generation = preparationGeneration
+        let isPresented = preparedPreparationID == preparationID
+            && initialPresentation.isPresented(
+                side: side.rawValue,
+                presentedSides: presentedSides,
+                sideCount: BodyMapAnatomySide.allCases.count
+            )
+
         if preparedPreparationID == preparationID,
            preparedSides.contains(side.rawValue) {
             ZStack {
-                BodyMapSidePlaceholder(
-                    side: side,
-                    configuration: configuration,
-                    appearance: appearance
-                )
-                .opacity(presentedSides.contains(side.rawValue) ? 0 : 1)
+                if initialPresentation == .placeholder {
+                    placeholder(side)
+                        .opacity(isPresented ? 0 : 1)
+                }
 
                 BodyMapSideView(
                     side: side,
@@ -117,22 +131,36 @@ struct BodyMapRenderer: View {
                     animation: animation,
                     reveal: reveal,
                     onFirstFrameRendered: {
-                        presentMetalSurface(side)
+                        presentMetalSurface(side, generation: generation)
                     },
                     onRevealCompleted: { id in
                         recordRevealCompletion(id: id, side: side)
                     },
                     onRegionTap: onRegionTap
                 )
-                .opacity(presentedSides.contains(side.rawValue) ? 1 : 0)
+                .id(initialPresentation == .completeFrame ? generation : nil)
+                .opacity(isPresented ? 1 : 0)
+                .allowsHitTesting(initialPresentation == .placeholder || isPresented)
             }
         } else {
-            BodyMapSidePlaceholder(
-                side: side,
-                configuration: configuration,
-                appearance: appearance
-            )
+            if initialPresentation == .placeholder {
+                placeholder(side)
+            } else {
+                Color.clear
+                    .aspectRatio(309.014 / 800, contentMode: .fit)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .accessibilityHidden(true)
+                    .allowsHitTesting(false)
+            }
         }
+    }
+
+    private func placeholder(_ side: BodyMapAnatomySide) -> some View {
+        BodyMapSidePlaceholder(
+            side: side,
+            configuration: configuration,
+            appearance: appearance
+        )
     }
 
     @MainActor
@@ -141,6 +169,7 @@ struct BodyMapRenderer: View {
         for id: String
     ) async {
         beginPreparationIfNeeded(for: id)
+        let generation = preparationGeneration
 
         do {
             try await BodyMapMaskPrewarmer.prewarm(
@@ -148,7 +177,9 @@ struct BodyMapRenderer: View {
                 side: side,
                 bundle: configuration.resources.bundle
             )
-            guard !Task.isCancelled, id == preparationID else { return }
+            guard !Task.isCancelled,
+                  id == preparedPreparationID,
+                  generation == preparationGeneration else { return }
             preparedSides.insert(side.rawValue)
         } catch {
             preconditionFailure(
@@ -161,16 +192,28 @@ struct BodyMapRenderer: View {
     private func beginPreparationIfNeeded(for id: String) {
         guard preparedPreparationID != id else { return }
         preparedPreparationID = id
+        preparationGeneration = UUID()
         preparedSides = []
         presentedSides = []
         revealCompletion = BodyMapRevealCompletionState()
     }
 
     @MainActor
-    private func presentMetalSurface(_ side: BodyMapAnatomySide) {
-        guard !presentedSides.contains(side.rawValue) else { return }
-        withAnimation(.smooth(duration: 0.20, extraBounce: 0)) {
-            presentedSides.insert(side.rawValue)
+    private func presentMetalSurface(_ side: BodyMapAnatomySide, generation: UUID) {
+        guard generation == preparationGeneration,
+              !presentedSides.contains(side.rawValue) else { return }
+
+        switch initialPresentation {
+        case .placeholder:
+            withAnimation(reduceMotion ? nil : .smooth(duration: 0.20, extraBounce: 0)) {
+                _ = presentedSides.insert(side.rawValue)
+            }
+        case .completeFrame:
+            var transaction = Transaction(animation: nil)
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                _ = presentedSides.insert(side.rawValue)
+            }
         }
     }
 

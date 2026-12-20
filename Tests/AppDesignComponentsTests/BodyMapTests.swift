@@ -22,6 +22,16 @@ final class BodyMapTests: XCTestCase {
         XCTAssertEqual(uniform.shadowEnergy, 0.2)
     }
 
+    func testInitialPresentationRequiresBothSidesOnlyForCompleteFrame() {
+        let placeholder = BodyMapInitialPresentation.placeholder
+        let completeFrame = BodyMapInitialPresentation.completeFrame
+        XCTAssertFalse(placeholder.isPresented(side: "front", presentedSides: [], sideCount: 2))
+        XCTAssertTrue(placeholder.isPresented(side: "front", presentedSides: ["front"], sideCount: 2))
+        XCTAssertFalse(completeFrame.isPresented(side: "front", presentedSides: ["front"], sideCount: 2))
+        XCTAssertTrue(completeFrame.isPresented(side: "front", presentedSides: ["front", "back"], sideCount: 2))
+        XCTAssertTrue(completeFrame.isPresented(side: "back", presentedSides: ["front", "back"], sideCount: 2))
+    }
+
     func testBaseAppearanceIsOwnedByComponent() {
         XCTAssertEqual(BodyMapBaseAppearance.baseOpacity, 1)
         XCTAssertTrue(BodyMapBaseAppearance.glowEnabled)

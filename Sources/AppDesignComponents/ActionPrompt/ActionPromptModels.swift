@@ -63,6 +63,7 @@ public struct ActionPromptState: Identifiable {
     public let accent: Color?
     public let actions: [ActionPromptAction]
     public let dismissOnBackdropTap: Bool
+    public let showsIcon: Bool
 
     public init(
         id: UUID = UUID(),
@@ -73,7 +74,8 @@ public struct ActionPromptState: Identifiable {
         iconSystemName: String? = nil,
         accent: Color? = nil,
         actions: [ActionPromptAction],
-        dismissOnBackdropTap: Bool = false
+        dismissOnBackdropTap: Bool = false,
+        showsIcon: Bool = true
     ) {
         precondition(
             (1...3).contains(actions.count),
@@ -93,5 +95,6 @@ public struct ActionPromptState: Identifiable {
         self.accent = accent
         self.actions = actions
         self.dismissOnBackdropTap = dismissOnBackdropTap
+        self.showsIcon = showsIcon
     }
 }

@@ -3,6 +3,7 @@ import SwiftUI
 
 struct AppClockTimePickerDial: View {
     @Environment(\.appTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.calendar) private var calendar
 
     @Binding var selection: Date
@@ -54,9 +55,9 @@ struct AppClockTimePickerDial: View {
                         )
                     }
             )
-            .animation(AppMotion.quick, value: selectedHour)
-            .animation(AppMotion.quick, value: selectedMinute)
-            .animation(AppMotion.quick, value: phase)
+            .animation(reduceMotion ? nil : AppMotion.quick, value: selectedHour)
+            .animation(reduceMotion ? nil : AppMotion.quick, value: selectedMinute)
+            .animation(reduceMotion ? nil : AppMotion.quick, value: phase)
         }
         .frame(height: 292)
     }
@@ -101,7 +102,8 @@ struct AppClockTimePickerDial: View {
             .background(Circle().fill(isSelected ? accent : Color.clear))
             .position(position)
             .contentShape(Circle())
-            .onTapGesture {
+            .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction {
                 apply(mark.value)
                 advanceToMinutePhaseIfNeeded()
             }
@@ -200,7 +202,7 @@ struct AppClockTimePickerDial: View {
             apply(hour)
 
             if shouldAdvancePhase {
-                withAnimation(AppMotion.quick) {
+                withAnimation(reduceMotion ? nil : AppMotion.quick) {
                     phase = .minute
                 }
             }
@@ -232,7 +234,7 @@ struct AppClockTimePickerDial: View {
 
     private func advanceToMinutePhaseIfNeeded() {
         guard phase == .hour else { return }
-        withAnimation(AppMotion.quick) {
+        withAnimation(reduceMotion ? nil : AppMotion.quick) {
             phase = .minute
         }
     }

@@ -16,6 +16,8 @@ public struct AppSharePreviewSheet<PreviewContent: View>: View {
     private let labels: AppSharePreviewLabels
     private let contentWidth: CGFloat
     private let exportTopPadding: CGFloat
+    private let showsBrand: Bool
+    private let showsSaveAction: Bool
     private let backgroundView: AnyView?
     private let previewContent: PreviewContent
 
@@ -30,6 +32,8 @@ public struct AppSharePreviewSheet<PreviewContent: View>: View {
         labels: AppSharePreviewLabels = AppSharePreviewLabels(),
         contentWidth: CGFloat,
         exportTopPadding: CGFloat = 0,
+        showsBrand: Bool = true,
+        showsSaveAction: Bool = true,
         @ViewBuilder content: () -> PreviewContent
     ) {
         self.brand = brand
@@ -37,6 +41,8 @@ public struct AppSharePreviewSheet<PreviewContent: View>: View {
         self.labels = labels
         self.contentWidth = contentWidth
         self.exportTopPadding = exportTopPadding
+        self.showsBrand = showsBrand
+        self.showsSaveAction = showsSaveAction
         self.backgroundView = nil
         self.previewContent = content()
     }
@@ -47,6 +53,8 @@ public struct AppSharePreviewSheet<PreviewContent: View>: View {
         labels: AppSharePreviewLabels = AppSharePreviewLabels(),
         contentWidth: CGFloat,
         exportTopPadding: CGFloat = 0,
+        showsBrand: Bool = true,
+        showsSaveAction: Bool = true,
         @ViewBuilder background: () -> Background,
         @ViewBuilder content: () -> PreviewContent
     ) {
@@ -55,6 +63,8 @@ public struct AppSharePreviewSheet<PreviewContent: View>: View {
         self.labels = labels
         self.contentWidth = contentWidth
         self.exportTopPadding = exportTopPadding
+        self.showsBrand = showsBrand
+        self.showsSaveAction = showsSaveAction
         self.backgroundView = AnyView(background())
         self.previewContent = content()
     }
@@ -88,6 +98,7 @@ public struct AppSharePreviewSheet<PreviewContent: View>: View {
                     accent: accent,
                     labels: labels,
                     isSaving: isSaving,
+                    showsSaveAction: showsSaveAction,
                     onShare: shareImage,
                     onSave: saveImage
                 )
@@ -155,6 +166,7 @@ public struct AppSharePreviewSheet<PreviewContent: View>: View {
                 brand: brand,
                 accent: accent,
                 additionalTopPadding: additionalTopPadding,
+                showsBrand: showsBrand,
                 background: { backgroundView }
             ) {
                 previewContent
@@ -163,7 +175,8 @@ public struct AppSharePreviewSheet<PreviewContent: View>: View {
             AppSharePreviewCard(
                 brand: brand,
                 accent: accent,
-                additionalTopPadding: additionalTopPadding
+                additionalTopPadding: additionalTopPadding,
+                showsBrand: showsBrand
             ) {
                 previewContent
             }

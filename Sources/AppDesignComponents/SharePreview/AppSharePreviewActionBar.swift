@@ -4,16 +4,23 @@ import SwiftUI
 import UIKit
 
 struct AppSharePreviewActionBar: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     let accent: Color
     let labels: AppSharePreviewLabels
     let isSaving: Bool
+    let showsSaveAction: Bool
     let onShare: () -> Void
     let onSave: () -> Void
 
     var body: some View {
-        HStack(spacing: AppSpacing.medium) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: AppSpacing.small))
+            : AnyLayout(HStackLayout(spacing: AppSpacing.medium))
+
+        return layout {
             shareButton
-            saveButton
+            if showsSaveAction { saveButton }
         }
     }
 
@@ -77,7 +84,9 @@ struct AppSharePreviewActionBar: View {
             .fontWeight(.semibold)
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
-            .frame(height: AppSpacing.extraLarge + AppSpacing.small)
+            .multilineTextAlignment(.center)
+            .padding(.vertical, AppSpacing.extraSmall)
+            .frame(minHeight: 44)
     }
 
     private var saveLabel: some View {
@@ -85,9 +94,11 @@ struct AppSharePreviewActionBar: View {
             if isSaving {
                 ProgressView()
                     .tint(.white)
+                    .accessibilityHidden(true)
             } else {
                 Image(systemName: "arrow.down.to.line.compact")
                     .font(.headline.weight(.bold))
+                    .accessibilityHidden(true)
             }
 
             Text(labels.save)
@@ -96,7 +107,9 @@ struct AppSharePreviewActionBar: View {
         }
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity)
-        .frame(height: AppSpacing.extraLarge + AppSpacing.small)
+        .multilineTextAlignment(.center)
+            .padding(.vertical, AppSpacing.extraSmall)
+            .frame(minHeight: 44)
     }
 }
 
