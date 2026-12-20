@@ -60,6 +60,12 @@ AppDesignComponents
 
 最低系统版本应该以所有接入 App 的共同需求为准。仅支持较新系统的能力应放入独立 Target，而不是直接提高整个 Package 的最低版本。
 
+## iOS 组件 Demo
+
+在 Xcode 中打开 [MarquisAppleKitDemo.xcodeproj](Demo/MarquisAppleKitDemo.xcodeproj)，选择 `MarquisAppleKitDemo` Scheme。真机运行时，在 Signing & Capabilities 中选择自己的 Team。
+
+Demo 支持 iOS 17+，直接引用本仓库的 `AppDesignComponents` Product。Components 首页按类别展示组件预览卡片，点按卡片可体验完整示例。Altitude 卡片会直接播放海拔读数和刻度尺的联动动效。
+
 ## 安装
 
 在 Xcode 中选择：

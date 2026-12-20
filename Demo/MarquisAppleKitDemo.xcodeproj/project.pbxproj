@@ -1,0 +1,250 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		100000000000000000000011 /* MarquisAppleKitDemoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000021 /* MarquisAppleKitDemoApp.swift */; };
+		100000000000000000000012 /* ComponentCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000022 /* ComponentCatalog.swift */; };
+		100000000000000000000013 /* AltitudeDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000023 /* AltitudeDemo.swift */; };
+		100000000000000000000014 /* ComponentExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000024 /* ComponentExample.swift */; };
+		100000000000000000000016 /* AppDesignComponents in Frameworks */ = {isa = PBXBuildFile; productRef = 100000000000000000000071 /* AppDesignComponents */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		100000000000000000000021 /* MarquisAppleKitDemoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarquisAppleKitDemoApp.swift; sourceTree = "<group>"; };
+		100000000000000000000022 /* ComponentCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComponentCatalog.swift; sourceTree = "<group>"; };
+		100000000000000000000023 /* AltitudeDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltitudeDemo.swift; sourceTree = "<group>"; };
+		100000000000000000000024 /* ComponentExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComponentExample.swift; sourceTree = "<group>"; };
+		100000000000000000000026 /* MarquisAppleKitDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = MarquisAppleKitDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		100000000000000000000031 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000000000000000000016 /* AppDesignComponents in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		100000000000000000000041 = {
+			isa = PBXGroup;
+			children = (
+				100000000000000000000042 /* MarquisAppleKitDemo */,
+				100000000000000000000043 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		100000000000000000000042 /* MarquisAppleKitDemo */ = {
+			isa = PBXGroup;
+			children = (
+				100000000000000000000021 /* MarquisAppleKitDemoApp.swift */,
+				100000000000000000000022 /* ComponentCatalog.swift */,
+				100000000000000000000024 /* ComponentExample.swift */,
+				100000000000000000000023 /* AltitudeDemo.swift */,
+			);
+			path = MarquisAppleKitDemo;
+			sourceTree = "<group>";
+		};
+		100000000000000000000043 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				100000000000000000000026 /* MarquisAppleKitDemo.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		100000000000000000000051 /* MarquisAppleKitDemo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 100000000000000000000082 /* Build configuration list for PBXNativeTarget "MarquisAppleKitDemo" */;
+			buildPhases = (
+				100000000000000000000061 /* Sources */,
+				100000000000000000000031 /* Frameworks */,
+				100000000000000000000062 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MarquisAppleKitDemo;
+			packageProductDependencies = (
+				100000000000000000000071 /* AppDesignComponents */,
+			);
+			productName = MarquisAppleKitDemo;
+			productReference = 100000000000000000000026 /* MarquisAppleKitDemo.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		100000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				TargetAttributes = {
+					100000000000000000000051 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = 100000000000000000000081 /* Build configuration list for PBXProject "MarquisAppleKitDemo" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 100000000000000000000041;
+			packageReferences = (
+				100000000000000000000073 /* XCLocalSwiftPackageReference ".." */,
+			);
+			productRefGroup = 100000000000000000000043 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				100000000000000000000051 /* MarquisAppleKitDemo */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		100000000000000000000062 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		100000000000000000000061 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000000000000000000011 /* MarquisAppleKitDemoApp.swift in Sources */,
+				100000000000000000000012 /* ComponentCatalog.swift in Sources */,
+				100000000000000000000014 /* ComponentExample.swift in Sources */,
+				100000000000000000000013 /* AltitudeDemo.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		100000000000000000000091 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		100000000000000000000092 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		100000000000000000000093 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = VKA2WMWXRN;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "MarquisAppleKit Demo";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.marquisapplekit.demo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		100000000000000000000094 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = VKA2WMWXRN;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "MarquisAppleKit Demo";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.marquisapplekit.demo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		100000000000000000000081 /* Build configuration list for PBXProject "MarquisAppleKitDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				100000000000000000000091 /* Debug */,
+				100000000000000000000092 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		100000000000000000000082 /* Build configuration list for PBXNativeTarget "MarquisAppleKitDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				100000000000000000000093 /* Debug */,
+				100000000000000000000094 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		100000000000000000000073 /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		100000000000000000000071 /* AppDesignComponents */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 100000000000000000000073 /* XCLocalSwiftPackageReference ".." */;
+			productName = AppDesignComponents;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 100000000000000000000001 /* Project object */;
+}
