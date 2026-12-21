@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+- `SelectableBarChart` 支持缺失数据留空、选择有效性校验与无障碍跳过空位，并提供首次可见时柱体增长及数据变化动画。保持现有调用的动画默认行为。
+
 ### Added
 
 - 新增 `SwapStack` 和 `ConfettiButton`，在 iOS Demo 中提供动态缩略图和交互示例。

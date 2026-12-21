@@ -107,3 +107,45 @@ func minimumVisibleBarHeight() {
     #expect(chart.barHeight(value: 100, peak: 100, height: 1) == 1)
     #expect(chart.barHeight(value: 200, peak: 100, height: 30) == 30)
 }
+
+@MainActor
+@Test("Unselected and missing chart measurements do not have a value label")
+func missingBarChartMeasurements() {
+    struct Sample: Identifiable {
+        let id: Int
+        let value: Double?
+    }
+    let samples = [
+        Sample(id: 0, value: nil), Sample(id: 1, value: 0),
+        Sample(id: 2, value: nil), Sample(id: 3, value: 8),
+        Sample(id: 4, value: .nan)
+    ]
+    func chart(_ selection: Int?) -> SelectableBarChart<Sample> {
+        SelectableBarChart(samples: samples, selection: .constant(selection),
+            hasData: { $0.value != nil }, value: { $0.value ?? 0 },
+            label: { Text($0.id, format: .number) })
+    }
+
+    let unselected = chart(nil)
+    let values = unselected.measurements
+    #expect(values == [nil, 0, nil, 8, nil])
+    #expect(unselected.selectedIndex(in: values) == nil)
+    #expect(chart(0).selectedIndex(in: values) == nil)
+    #expect(chart(1).selectedIndex(in: values) == 1)
+    #expect(chart(3).selectedIndex(in: values) == 3)
+    #expect(chart(4).selectedIndex(in: values) == nil)
+    #expect(unselected.adjustedIndex(from: nil, direction: .increment, measurements: values) == 1)
+    #expect(unselected.adjustedIndex(from: 1, direction: .increment, measurements: values) == 3)
+    #expect(unselected.adjustedIndex(from: 3, direction: .decrement, measurements: values) == 1)
+    #expect(unselected.adjustedIndex(from: nil, direction: .decrement, measurements: values) == 3)
+}
+
+@Test("A completed chart entrance remains complete")
+func chartEntranceCompletes() {
+    var entrance = SelectableBarChartEntrance()
+    #expect(!entrance.hasPlayed && entrance.progress == 0)
+    entrance.complete()
+    #expect(entrance.hasPlayed && entrance.progress == 1)
+    entrance.complete()
+    #expect(entrance.hasPlayed && entrance.progress == 1)
+}
