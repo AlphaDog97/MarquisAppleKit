@@ -18,6 +18,7 @@ public struct ArcIconPicker<Item: Identifiable, Icon: View>: View {
     private let icon: (Item) -> Icon
 
     private let tint: Color?
+    private let requiresLongPressToDrag: Bool
     private let width: CGFloat = 86
     private let rowSpacing: CGFloat = 48
     private let hitSize: CGFloat = 44
@@ -30,6 +31,7 @@ public struct ArcIconPicker<Item: Identifiable, Icon: View>: View {
         emptySelectionLabel: Text = Text("No selection"),
         optionLabel: @escaping (Item) -> Text,
         tint: Color? = nil,
+        requiresLongPressToDrag: Bool = false,
         @ViewBuilder icon: @escaping (Item) -> Icon
     ) {
         self.items = items
@@ -39,6 +41,7 @@ public struct ArcIconPicker<Item: Identifiable, Icon: View>: View {
         self.optionLabel = optionLabel
         self.icon = icon
         self.tint = tint
+        self.requiresLongPressToDrag = requiresLongPressToDrag
     }
 
     public var body: some View {
@@ -132,13 +135,30 @@ public struct ArcIconPicker<Item: Identifiable, Icon: View>: View {
     }
 
     private var dragGesture: some Gesture {
-        DragGesture(minimumDistance: 8)
-            .updating($dragTranslation) { value, translation, _ in
-                translation = value.translation.height
+        dragDistance
+            .updating($dragTranslation) { distance, translation, _ in
+                translation = distance
             }
-            .onEnded { value in
-                select(Int(centerIndex(for: value.translation.height).rounded()))
+            .onEnded { distance in
+                guard let distance else { return }
+                select(Int(centerIndex(for: distance).rounded()))
             }
+    }
+
+    private var dragDistance: AnyGesture<CGFloat?> {
+        let drag = DragGesture(minimumDistance: 8)
+        guard requiresLongPressToDrag else {
+            return AnyGesture(drag.map { Optional($0.translation.height) })
+        }
+
+        // Let the enclosing ScrollView win if the finger moves before the hold completes.
+        let heldDrag = LongPressGesture(minimumDuration: 0.2, maximumDistance: 8)
+            .sequenced(before: drag)
+            .map { phase -> CGFloat? in
+                guard case let .second(true, value) = phase else { return nil }
+                return value?.translation.height
+            }
+        return AnyGesture(heldDrag)
     }
 
     private func centerIndex(for translation: CGFloat) -> CGFloat {
