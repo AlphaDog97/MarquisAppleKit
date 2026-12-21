@@ -48,7 +48,7 @@ public struct ArcIconPicker<Item: Identifiable, Icon: View>: View {
         let center = centerIndex(for: dragTranslation ?? 0)
         let animation = reduceMotion ? nil : AppMotion.spring
 
-        ZStack {
+        let picker = ZStack {
             if !items.isEmpty {
                 tickMarks
 
@@ -68,24 +68,25 @@ public struct ArcIconPicker<Item: Identifiable, Icon: View>: View {
         .frame(width: width, height: height)
         .clipped()
         .contentShape(Rectangle())
-        .highPriorityGesture(dragGesture, including: isEnabled && items.count > 1 ? .all : .none)
-        .opacity(isEnabled ? 1 : 0.55)
-        .animation(animation, value: selection)
-        .animation(animation, value: dragTranslation == nil)
-        .focusable(isEnabled && items.count > 1, interactions: .activate)
-        .onKeyPress(.upArrow) { adjust(by: -1) ? .handled : .ignored }
-        .onKeyPress(.downArrow) { adjust(by: 1) ? .handled : .ignored }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityLabel)
-        .accessibilityValue(selectedIndex.map { optionLabel(items[$0]) } ?? emptySelectionLabel)
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: _ = adjust(by: 1)
-            case .decrement: _ = adjust(by: -1)
-            @unknown default: break
+
+        attachDragGesture(to: picker)
+            .opacity(isEnabled ? 1 : 0.55)
+            .animation(animation, value: selection)
+            .animation(animation, value: dragTranslation == nil)
+            .focusable(isEnabled && items.count > 1, interactions: .activate)
+            .onKeyPress(.upArrow) { adjust(by: -1) ? .handled : .ignored }
+            .onKeyPress(.downArrow) { adjust(by: 1) ? .handled : .ignored }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(accessibilityLabel)
+            .accessibilityValue(selectedIndex.map { optionLabel(items[$0]) } ?? emptySelectionLabel)
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: _ = adjust(by: 1)
+                case .decrement: _ = adjust(by: -1)
+                @unknown default: break
+                }
             }
-        }
-        .accessibilityHidden(items.isEmpty)
+            .accessibilityHidden(items.isEmpty)
     }
 
     private var height: CGFloat { rowSpacing * 3 }
@@ -132,6 +133,23 @@ public struct ArcIconPicker<Item: Identifiable, Icon: View>: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private func attachDragGesture<Content: View>(to picker: Content) -> some View {
+        if requiresLongPressToDrag {
+            // The held drag must not take precedence over the icon buttons.
+            // Movement before the hold completes still belongs to the scroll view.
+            picker.simultaneousGesture(
+                dragGesture,
+                including: isEnabled && items.count > 1 ? .all : .subviews
+            )
+        } else {
+            picker.highPriorityGesture(
+                dragGesture,
+                including: isEnabled && items.count > 1 ? .all : .none
+            )
+        }
     }
 
     private var dragGesture: some Gesture {
