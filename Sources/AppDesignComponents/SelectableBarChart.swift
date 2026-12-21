@@ -14,6 +14,8 @@ public struct SelectableBarChart<Sample: Identifiable>: View {
     private let value: (Sample) -> Double
     private let label: (Sample) -> Text
     private let tint: Color
+    private let unselectedTint: Color
+    private let minimumBarHeight: CGFloat
     private let maximumValue: Double?
     private let accessibilityLabel: Text
     private let emptySelectionLabel: Text
@@ -27,6 +29,8 @@ public struct SelectableBarChart<Sample: Identifiable>: View {
         accessibilityLabel: Text = Text("Bar chart"),
         emptySelectionLabel: Text = Text("No selection"),
         allowsScrubbing: Bool = true,
+        unselectedTint: Color? = nil,
+        minimumBarHeight: CGFloat = 0,
         value: @escaping (Sample) -> Double,
         label: @escaping (Sample) -> Text
     ) {
@@ -40,6 +44,9 @@ public struct SelectableBarChart<Sample: Identifiable>: View {
         self.samples = samples
         _selection = selection
         self.tint = tint
+        self.unselectedTint = unselectedTint ?? Color.primary.opacity(0.14)
+        precondition(minimumBarHeight.isFinite && minimumBarHeight >= 0)
+        self.minimumBarHeight = minimumBarHeight
         self.value = value
         self.label = label
     }
@@ -59,10 +66,10 @@ public struct SelectableBarChart<Sample: Identifiable>: View {
 
             HStack(alignment: .bottom, spacing: 0) {
                 ForEach(samples.indices, id: \.self) { index in
-                    let fraction = peak > 0 ? min(values[index] / peak, 1) : 0
+                    let barHeight = self.barHeight(value: values[index], peak: peak, height: height)
                     UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4)
-                        .fill(index == selected ? tint : Color.primary.opacity(0.14))
-                        .frame(height: fraction * height)
+                        .fill(index == selected ? tint : unselectedTint)
+                        .frame(height: barHeight)
                         .padding(.horizontal, min(2, slot * 0.1))
                         .frame(width: slot)
                 }
@@ -71,7 +78,7 @@ public struct SelectableBarChart<Sample: Identifiable>: View {
             .overlay(alignment: .topLeading) {
                 if let selected {
                     let center = (CGFloat(selected) + 0.5) * slot
-                    let fraction = peak > 0 ? min(values[selected] / peak, 1) : 0
+                    let selectedBarHeight = barHeight(value: values[selected], peak: peak, height: height)
                     label(samples[selected])
                         .font(.caption.bold())
                         .foregroundStyle(colorScheme == .dark ? Color.black : .white)
@@ -83,7 +90,7 @@ public struct SelectableBarChart<Sample: Identifiable>: View {
                         .alignmentGuide(.leading) { dimensions in
                             -min(max(0, center - dimensions.width / 2), max(0, width - dimensions.width))
                         }
-                        .offset(y: height * (1 - fraction))
+                        .offset(y: height - selectedBarHeight)
                 }
             }
             .animation(reduceMotion ? nil : AppMotion.quick, value: selected)
@@ -114,6 +121,11 @@ public struct SelectableBarChart<Sample: Identifiable>: View {
                 break
             }
         }
+    }
+
+    func barHeight(value: Double, peak: Double, height: CGFloat) -> CGFloat {
+        guard value > 0, peak > 0, height > 0 else { return 0 }
+        return min(height, max(minimumBarHeight, height * min(value / peak, 1)))
     }
 
     private func select(at x: CGFloat, width: CGFloat) {

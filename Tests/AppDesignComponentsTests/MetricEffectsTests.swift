@@ -74,3 +74,36 @@ func suppliedIntensityZone() {
     let last = IntensityZoneGauge(value: 190, unit: Text("BPM"), activeZone: 5, zoneCount: 5)
     #expect(last.activeZone == 5)
 }
+
+@MainActor
+@Test("Heatmap accepts a dated cell with caller-provided fill and description")
+func customizedHeatmapDay() {
+    let date = Date(timeIntervalSince1970: 0)
+    let day = ActivityHeatmap.Day(date: date, level: 0.5)
+    let map = ActivityHeatmap(
+        [day], selection: .constant(nil), leadingEmptyCells: 3,
+        cellStyle: .roundedRectangle,
+        dayLabel: { Text($0.date, format: .dateTime.day()) },
+        cellFill: { _ in .green },
+        dayAccessibilityValue: { _ in Text("Recorded activity") }
+    )
+    #expect(map.fill(for: day) == .green)
+}
+
+@MainActor
+@Test("Minimum visible bar height applies only to positive values and remains in plot bounds")
+func minimumVisibleBarHeight() {
+    struct Sample: Identifiable {
+        let id: Int
+    }
+
+    let chart = SelectableBarChart(
+        samples: [Sample(id: 1)], selection: .constant(nil),
+        unselectedTint: .green, minimumBarHeight: 2,
+        value: { Double($0.id) }, label: { Text($0.id, format: .number) }
+    )
+    #expect(chart.barHeight(value: 0, peak: 100, height: 30) == 0)
+    #expect(chart.barHeight(value: 1, peak: 100, height: 30) == 2)
+    #expect(chart.barHeight(value: 100, peak: 100, height: 1) == 1)
+    #expect(chart.barHeight(value: 200, peak: 100, height: 30) == 30)
+}

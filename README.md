@@ -77,7 +77,7 @@ Demo 支持 iOS 17+，直接引用本仓库的 `AppDesignComponents` Product。C
 
 - 紧凑卡片或工具区可设置 `CardContainer` 和 `PrimaryButton` 的 `expandsHorizontally: false`。`SettingsRow` 可用 `axis: .vertical` 将控件排到说明文字下方。
 - 列表内可用 `LoadingStateView(progress:)` 显示确定进度，用 `NotificationPanel(maximumContentHeight:)` 限制列表高度，并通过 `ProgressChecklist(allowsEditing: false)` 展示只读清单。
-- 对比多组数据时可给 `SelectableBarChart` 设定一致的 `maximumValue`。日程时间轴可调整 `hourWidth`、初始滚动位置和时间标签。
+- 对比多组数据时可给 `SelectableBarChart` 设定一致的 `maximumValue`，并以 `unselectedTint` 和 `minimumBarHeight` 自定义未选中柱体颜色与非零值最小显示高度。`ActivityHeatmap` 支持 `leadingEmptyCells` 对齐首行日期、`cellStyle: .roundedRectangle` 展示日期格，以及自定义日期文字、颜色与无障碍描述。日程时间轴可调整 `hourWidth`、初始滚动位置和时间标签。
 - `AppDatePicker` 可指定 `initialMonth` 或关闭滑动翻月。时间选择器可通过 `inputStyle` 选用表盘或系统控件，默认在 VoiceOver 或无障碍字号下使用系统控件。
 - 狭窄容器可使用 `BodyMapConfiguration(layout: .vertical)`。分享预览图和导出图可一起隐藏品牌区，分享面板可独立隐藏保存按钮。
 
