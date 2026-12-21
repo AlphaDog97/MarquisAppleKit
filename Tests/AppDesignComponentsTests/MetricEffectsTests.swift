@@ -61,3 +61,16 @@ func intensityZoneBoundaries() {
     #expect(zone(165) == 4)
     #expect(zone(190) == 5)
 }
+
+@MainActor
+@Test("Caller-resolved zone is preserved even when the displayed value rounds across a threshold")
+func suppliedIntensityZone() {
+    // Two real samples may round to the same integer while belonging to different zones.
+    let below = IntensityZoneGauge(value: 135, unit: Text("BPM"), activeZone: 2, zoneCount: 5)
+    let above = IntensityZoneGauge(value: 135, unit: Text("BPM"), activeZone: 3, zoneCount: 5)
+    #expect(below.activeZone == 2)
+    #expect(above.activeZone == 3)
+
+    let last = IntensityZoneGauge(value: 190, unit: Text("BPM"), activeZone: 5, zoneCount: 5)
+    #expect(last.activeZone == 5)
+}
