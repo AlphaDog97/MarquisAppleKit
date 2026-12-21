@@ -25,10 +25,10 @@ enum ArcWheelLayout {
 
 /// Interpolate the wheel position so a tapped row follows the arc during its snap.
 struct ArcWheelRowMotion: AnimatableModifier {
-    var distance: CGFloat
+    nonisolated var distance: CGFloat
     let stride: CGFloat
 
-    var animatableData: CGFloat {
+    nonisolated var animatableData: CGFloat {
         get { distance }
         set { distance = newValue }
     }
@@ -43,10 +43,10 @@ struct ArcWheelRowMotion: AnimatableModifier {
 }
 
 struct ArcWheelTicks: View, Animatable {
-    var position: CGFloat
+    nonisolated var position: CGFloat
     let stride: CGFloat
 
-    var animatableData: CGFloat {
+    nonisolated var animatableData: CGFloat {
         get { position }
         set { position = newValue }
     }
