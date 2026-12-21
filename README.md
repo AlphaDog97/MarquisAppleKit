@@ -38,6 +38,7 @@
 - `EmptyStateView`
 - `SettingsRow`
 - `MetricOverviewRow`
+- `ArcWheelPicker` 可折叠弧形滚轮
 - Coach Mark 聚光灯引导
 - Action Prompt 统一确认框
 
@@ -469,6 +470,19 @@ Text(title)
 4. 使用字体的 PostScript Name，而不是假设文件名就是字体名。
 5. 不要让不需要字体资源的 App 被迫下载该 Target。
 6. 自定义字体仍应映射到现有语义角色，而不是在 Feature 中直接指定字号。
+
+## ArcWheelPicker
+
+在 Demo 的 Interactions 分组打开 Arc Wheel Picker。点按收起的当前行展开，拖动后松手吸附，点按任意可见行选中并收起。展开时占用约 5.5 行高度，建议提供 320 点宽度。
+
+```swift
+// options 为 Identifiable 数组，selectedID 绑定到其中一个元素的 ID。
+ArcWheelPicker(options, selection: $selectedID, initiallyExpanded: true) { option in
+    Label(option.title, systemImage: option.symbol)
+}
+```
+
+默认收起。空数组隐藏控件，找不到选中 ID 时临时显示首项。
 
 ## 抽取规则
 

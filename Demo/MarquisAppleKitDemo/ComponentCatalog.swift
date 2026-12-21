@@ -111,6 +111,7 @@ enum CatalogComponent: String, Identifiable {
     case confirmation = "Slide to Confirm"
     case badgePicker = "Preview Picker"
     case cardStack = "Stack, Wheel, Ring & Slant"
+    case arcWheelPicker = "Arc Wheel Picker"
     case arcIconPicker = "Arc Icon Picker"
     case altitude = "Altitude"
     case selectableBarChart = "Selectable Bar Chart"
@@ -137,6 +138,7 @@ enum CatalogComponent: String, Identifiable {
         case .altitude: CGSize(width: 250, height: 256)
         case .badgePicker: CGSize(width: 320, height: 410)
         case .cardStack: CGSize(width: 320, height: 425)
+        case .arcWheelPicker: CGSize(width: 320, height: 310)
         case .arcIconPicker: CGSize(width: 320, height: 184)
         case .notificationPanel: CGSize(width: 320, height: 350)
         case .selectableBarChart, .segmentedProgress, .intensityGauge,
@@ -162,7 +164,7 @@ private enum ComponentGroup: String, CaseIterable, Identifiable {
     var components: [CatalogComponent] {
         switch self {
         case .controls: [.primaryButton, .cardContainer, .interactiveGlass, .settingsRow, .metricRow]
-        case .interactions: [.swapStack, .confettiButton, .confirmation, .badgePicker, .cardStack, .arcIconPicker]
+        case .interactions: [.swapStack, .confettiButton, .confirmation, .badgePicker, .cardStack, .arcIconPicker, .arcWheelPicker]
         case .pickers: [.datePicker, .clockPicker]
         case .states: [.loading, .empty]
         case .presentations: [.coachMarks, .actionPrompt, .notificationPanel, .sharePreview]

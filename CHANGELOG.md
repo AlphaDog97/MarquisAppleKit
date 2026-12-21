@@ -10,6 +10,8 @@
 
 ### Added
 
+- 新增 `ArcWheelPicker`，支持弧形滚动、惯性吸附、点选收起及自定义行内容。
+
 - 新增 `SwapStack` 和 `ConfettiButton`，在 iOS Demo 中提供动态缩略图和交互示例。
 
 - 初始化 `AppCore`、`AppDesignTokens` 和 `AppDesignComponents`。
