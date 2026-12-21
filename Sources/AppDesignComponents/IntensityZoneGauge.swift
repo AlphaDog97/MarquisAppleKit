@@ -7,7 +7,8 @@ public struct IntensityZoneGauge: View {
 
     private let value: Int
     private let unit: Text
-    private let thresholds: [Int]
+    let activeZone: Int
+    private let zoneCount: Int
     private let tint: Color
     private let chartHeight: CGFloat
     private let zoneLabel: (Int) -> Text
@@ -22,16 +23,36 @@ public struct IntensityZoneGauge: View {
         zoneLabel: @escaping (Int) -> Text = { Text("Zone \($0)") }
     ) {
         precondition(zip(thresholds, thresholds.dropFirst()).allSatisfy(<))
+        self.init(
+            value: value,
+            unit: unit,
+            activeZone: 1 + thresholds.prefix { $0 <= value }.count,
+            zoneCount: thresholds.count + 1,
+            tint: tint,
+            chartHeight: chartHeight,
+            zoneLabel: zoneLabel
+        )
+    }
+
+    /// Displays a zone resolved by the caller, independently from the rounded readout.
+    /// Zones are one-based and the active zone must be within the supplied count.
+    public init(
+        value: Int,
+        unit: Text,
+        activeZone: Int,
+        zoneCount: Int,
+        tint: Color = .accentColor,
+        chartHeight: CGFloat = 132,
+        zoneLabel: @escaping (Int) -> Text = { Text("Zone \($0)") }
+    ) {
+        precondition(zoneCount > 0 && (1...zoneCount).contains(activeZone))
         self.value = value
         self.unit = unit
-        self.thresholds = thresholds
+        self.activeZone = activeZone
+        self.zoneCount = zoneCount
         self.tint = tint
         self.chartHeight = chartHeight
         self.zoneLabel = zoneLabel
-    }
-
-    var activeZone: Int {
-        1 + thresholds.prefix { $0 <= value }.count
     }
 
     public var body: some View {
@@ -47,7 +68,7 @@ public struct IntensityZoneGauge: View {
 
             GeometryReader { proxy in
                 HStack(alignment: .bottom, spacing: 3) {
-                    ForEach(1..<(thresholds.count + 2), id: \.self) { zone in
+                    ForEach(1...zoneCount, id: \.self) { zone in
                         let isActive = zone == active
                         let distance = CGFloat(abs(zone - active))
                         let fraction = max(0.25, 1 - distance * 0.23)
