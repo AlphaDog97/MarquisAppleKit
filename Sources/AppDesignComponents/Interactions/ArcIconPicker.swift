@@ -164,7 +164,7 @@ public struct ArcIconPicker<Item: Identifiable, Icon: View>: View {
     }
 
     private var dragDistance: AnyGesture<CGFloat?> {
-        let drag = DragGesture(minimumDistance: 8)
+        let drag = DragGesture(minimumDistance: requiresLongPressToDrag ? 6 : 8)
         guard requiresLongPressToDrag else {
             return AnyGesture(drag.map { Optional($0.translation.height) })
         }
@@ -180,7 +180,8 @@ public struct ArcIconPicker<Item: Identifiable, Icon: View>: View {
     }
 
     private func centerIndex(for translation: CGFloat) -> CGFloat {
-        let center = CGFloat(selectedIndex ?? 0) - translation / rowSpacing
+        let sensitivity: CGFloat = requiresLongPressToDrag ? 1.15 : 1
+        let center = CGFloat(selectedIndex ?? 0) - translation * sensitivity / rowSpacing
         return min(max(0, center), CGFloat(max(0, items.count - 1)))
     }
 
