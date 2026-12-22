@@ -120,15 +120,10 @@ private struct AltitudeRuler: View, Animatable {
 
     var body: some View {
         Canvas { context, size in
-            let spacing: CGFloat = 5.5
-            let center = size.height / 2
-            let currentTick = meters / 2
-            let firstTick = (currentTick - center / spacing).rounded(.down)
-            let visibleTicks = Int((size.height / spacing).rounded(.up)) + 1
-
-            for offset in 0..<visibleTicks {
-                let tick = firstTick + Double(offset)
-                let y = center + (currentTick - tick) * spacing
+            let layout = RulerTickLayout(length: size.height, spacing: 5.5, currentTick: meters / 2)
+            for offset in 0..<layout.count {
+                let tick = layout.firstTick + Double(offset)
+                let y = layout.position(of: tick, reversed: true)
                 let isMajor = tick.truncatingRemainder(dividingBy: 5) == 0
                 let length: CGFloat = isMajor ? 36 : 24
 
@@ -138,7 +133,7 @@ private struct AltitudeRuler: View, Animatable {
                 context.stroke(line, with: .color(.white.opacity(isMajor ? 0.4 : 0.2)), lineWidth: 1)
 
                 if isMajor {
-                    let visibility = min(abs(y - center) / 12, 1)
+                    let visibility = min(abs(y - layout.center) / 12, 1)
                     let label = Text(tick * 2, format: .number.precision(.fractionLength(0)))
                         .font(.system(size: 9).monospacedDigit())
                         .foregroundStyle(.white.opacity(0.55 * visibility))
