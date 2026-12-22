@@ -38,6 +38,7 @@
 - `EmptyStateView`
 - `SettingsRow`
 - `MetricOverviewRow`
+- `AppSegmentedPicker` 分段单选，支持文字或图标加文字
 - `ArcWheelPicker` 可折叠弧形滚轮
 - Coach Mark 聚光灯引导
 - Action Prompt 统一确认框
@@ -195,6 +196,28 @@ struct ExampleView: View {
     }
 }
 ```
+
+### 分段选择器
+
+`AppSegmentedPicker` 直接读写页面提供的绑定。每项的值须唯一。重复点按选中项不会写入绑定，外部修改选中值也不会触发触觉反馈。
+
+```swift
+import AppDesignComponents
+import SwiftUI
+
+struct LibraryFilter: View {
+    @State private var favoritesOnly = false
+
+    var body: some View {
+        AppSegmentedPicker("Filter", selection: $favoritesOnly, options: [
+            .init(false, "All", systemImage: "square.grid.2x2"),
+            .init(true, "Favorites", systemImage: "star")
+        ])
+    }
+}
+```
+
+省略 `systemImage` 可只显示文字。组件默认横向等宽排列，空间不足或使用无障碍字号时改为纵向。选项支持独立的 `accessibilityIdentifier`。可用 `tint`、`unselectedColor`、`selectionBackground`、`minimumHeight` 和 `cornerRadius` 定制外观，通过 `feedbackEnabled` 绑定应用的触觉反馈偏好。
 
 ### 内容换位与完成反馈
 
