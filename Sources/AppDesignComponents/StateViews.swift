@@ -62,14 +62,14 @@ public struct EmptyStateView: View {
     private let fillsAvailableSpace: Bool
     private let padding: CGFloat
     private let title: String
-    private let message: String
+    private let message: String?
     private let actionTitle: String?
     private let action: (() -> Void)?
 
     public init(
         systemImage: String? = nil,
         title: String,
-        message: String,
+        message: String? = nil,
         actionTitle: String? = nil,
         tint: Color? = nil,
         fillsAvailableSpace: Bool = true,
@@ -102,10 +102,12 @@ public struct EmptyStateView: View {
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
 
-                Text(message)
-                    .appTextStyle(.body)
-                    .foregroundStyle(theme.textSecondary)
-                    .multilineTextAlignment(.center)
+                if let message {
+                    Text(message)
+                        .appTextStyle(.body)
+                        .foregroundStyle(theme.textSecondary)
+                        .multilineTextAlignment(.center)
+                }
             }
 
             if let actionTitle, let action {

@@ -95,6 +95,7 @@ struct ActionPromptCard: View {
                 ActionPromptButton(
                     action: action,
                     accent: accent,
+                    feedbackEnabled: prompt.feedbackEnabled,
                     dismiss: dismiss
                 )
             }
