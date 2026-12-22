@@ -9,19 +9,22 @@ public struct StatusBanner: Equatable {
     fileprivate let systemImage: String?
     fileprivate let trailing: String?
     fileprivate let tint: Color?
+    fileprivate let accessibilityIdentifier: String?
 
     public init(
         title: String,
         message: String? = nil,
         systemImage: String? = nil,
         trailing: String? = nil,
-        tint: Color? = nil
+        tint: Color? = nil,
+        accessibilityIdentifier: String? = nil
     ) {
         self.title = title
         self.message = message
         self.systemImage = systemImage
         self.trailing = trailing
         self.tint = tint
+        self.accessibilityIdentifier = accessibilityIdentifier
     }
 
     fileprivate var announcement: String {
@@ -55,7 +58,7 @@ private struct StatusBannerOverlay: View {
     var body: some View {
         ZStack {
             if let banner {
-                card(banner)
+                identifiedCard(banner)
                     .transition(reduceMotion ? .opacity : .move(edge: edge == .top ? .top : .bottom).combined(with: .opacity))
             }
         }
@@ -66,6 +69,15 @@ private struct StatusBannerOverlay: View {
             if announcesChanges, let announcement {
                 AccessibilityNotification.Announcement(announcement).post()
             }
+        }
+    }
+
+    @ViewBuilder
+    private func identifiedCard(_ banner: StatusBanner) -> some View {
+        if let identifier = banner.accessibilityIdentifier {
+            card(banner).accessibilityIdentifier(identifier)
+        } else {
+            card(banner)
         }
     }
 

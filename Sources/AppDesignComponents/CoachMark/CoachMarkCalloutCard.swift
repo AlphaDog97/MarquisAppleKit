@@ -95,7 +95,7 @@ struct CoachMarkCalloutCard: View {
         return layout {
             if step.showsSkip {
                 Button {
-                    HapticFeedback.selection()
+                    if step.feedbackEnabled { HapticFeedback.selection() }
                     onSkip()
                 } label: {
                     Text(labels.skip)
@@ -113,7 +113,7 @@ struct CoachMarkCalloutCard: View {
             }
 
             Button {
-                HapticFeedback.selection()
+                if step.feedbackEnabled { HapticFeedback.selection() }
                 onAdvance()
             } label: {
                 Text(isLastStep ? labels.done : labels.next)
