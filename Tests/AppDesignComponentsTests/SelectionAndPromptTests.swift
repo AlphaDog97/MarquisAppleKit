@@ -23,10 +23,28 @@ struct SelectionAndPromptTests {
             accessibilityLabel: { Text(String($0.id)) },
             preview: { Text(String($0.id)) },
             thumbnail: { Text(String($0.id)) },
-            onConfirm: { _ in Issue.record("Rendering must not confirm the draft") }
+            onConfirm: { _ in Issue.record("Rendering and tapping must not confirm a draft") }
         )
         _ = immediate.body
         _ = draft.body
+        draft.choose(items[0])
+    }
+
+    @Test
+    func actionPickerWaitsForATapThenDeliversTheTappedItem() {
+        let options = [Option(id: 1), Option(id: 2)]
+        var picks: [Int] = []
+        let picker = PreviewPicker(
+            items: options,
+            accessibilityLabel: { Text(String($0.id)) },
+            accessibilityIdentifier: { "item-\($0.id)" },
+            thumbnail: { Text(String($0.id)) },
+            onSelect: { picks.append($0.id) }
+        )
+        _ = picker.body
+        #expect(picks.isEmpty)
+        picker.choose(options[1])
+        #expect(picks == [2])
     }
 
     @Test

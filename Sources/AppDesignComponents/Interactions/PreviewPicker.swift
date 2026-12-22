@@ -1,14 +1,20 @@
 import AppDesignTokens
 import SwiftUI
 
-/// Previews a selection with either an explicit confirmation or an immediate binding.
+/// Offers thumbnails as one-shot actions, immediate settings, or a draft with confirmation.
 public struct PreviewPicker<Item: Identifiable, Preview: View, Thumbnail: View>: View {
     @Environment(\.appTheme) private var theme
     @ScaledMetric(relativeTo: .body) private var minimumOptionWidth: CGFloat = 60
     @Binding private var selection: Item.ID?
 
+    private enum Behavior {
+        case action((Item) -> Void)
+        case immediate
+        case confirm(Text, (Item) -> Void)
+    }
+
     private let items: [Item]
-    private let confirmation: (title: Text, apply: (Item) -> Void)?
+    private let behavior: Behavior
     private let accessibilityLabel: (Item) -> Text
     private let preview: (Item) -> Preview
     private let thumbnail: (Item) -> Thumbnail
@@ -24,15 +30,11 @@ public struct PreviewPicker<Item: Identifiable, Preview: View, Thumbnail: View>:
         @ViewBuilder thumbnail: @escaping (Item) -> Thumbnail,
         onConfirm: @escaping (Item) -> Void
     ) {
-        self.items = items
-        _selection = selection
-        confirmation = (confirmTitle, onConfirm)
-        self.accessibilityLabel = accessibilityLabel
-        precondition(minimumOptionWidth.isFinite && minimumOptionWidth > 0)
-        _minimumOptionWidth = ScaledMetric(wrappedValue: minimumOptionWidth, relativeTo: .body)
-        self.preview = preview
-        self.thumbnail = thumbnail
-        identifier = nil
+        self.init(
+            items: items, selection: selection, behavior: .confirm(confirmTitle, onConfirm),
+            accessibilityLabel: accessibilityLabel, identifier: nil,
+            minimumOptionWidth: minimumOptionWidth, preview: preview, thumbnail: thumbnail
+        )
     }
 
     /// Each tap writes directly to the setting. No draft or confirm button is created.
@@ -45,12 +47,45 @@ public struct PreviewPicker<Item: Identifiable, Preview: View, Thumbnail: View>:
         @ViewBuilder preview: @escaping (Item) -> Preview,
         @ViewBuilder thumbnail: @escaping (Item) -> Thumbnail
     ) {
-        self.items = items
-        _selection = Binding<Item.ID?>(immediateSelection)
-        confirmation = nil
-        identifier = accessibilityIdentifier
-        self.accessibilityLabel = accessibilityLabel
+        self.init(
+            items: items, selection: Binding<Item.ID?>(immediateSelection), behavior: .immediate,
+            accessibilityLabel: accessibilityLabel, identifier: accessibilityIdentifier,
+            minimumOptionWidth: minimumOptionWidth, preview: preview, thumbnail: thumbnail
+        )
+    }
+
+    /// Presents equally weighted choices when there is no initial selection to preview.
+    public init(
+        items: [Item],
+        accessibilityLabel: @escaping (Item) -> Text,
+        accessibilityIdentifier: ((Item) -> String)? = nil,
+        minimumOptionWidth: CGFloat = 60,
+        @ViewBuilder thumbnail: @escaping (Item) -> Thumbnail,
+        onSelect: @escaping (Item) -> Void
+    ) where Preview == EmptyView {
+        self.init(
+            items: items, selection: .constant(nil), behavior: .action(onSelect),
+            accessibilityLabel: accessibilityLabel, identifier: accessibilityIdentifier,
+            minimumOptionWidth: minimumOptionWidth, preview: { _ in EmptyView() }, thumbnail: thumbnail
+        )
+    }
+
+    private init(
+        items: [Item],
+        selection: Binding<Item.ID?>,
+        behavior: Behavior,
+        accessibilityLabel: @escaping (Item) -> Text,
+        identifier: ((Item) -> String)?,
+        minimumOptionWidth: CGFloat,
+        preview: @escaping (Item) -> Preview,
+        thumbnail: @escaping (Item) -> Thumbnail
+    ) {
         precondition(minimumOptionWidth.isFinite && minimumOptionWidth > 0)
+        self.items = items
+        _selection = selection
+        self.behavior = behavior
+        self.accessibilityLabel = accessibilityLabel
+        self.identifier = identifier
         _minimumOptionWidth = ScaledMetric(wrappedValue: minimumOptionWidth, relativeTo: .body)
         self.preview = preview
         self.thumbnail = thumbnail
@@ -78,13 +113,13 @@ public struct PreviewPicker<Item: Identifiable, Preview: View, Thumbnail: View>:
                 }
             }
 
-            if let confirmation {
+            if case let .confirm(title, apply) = behavior {
                 Button {
                     if let selectedItem {
-                        confirmation.apply(selectedItem)
+                        apply(selectedItem)
                     }
                 } label: {
-                    confirmation.title
+                    title
                         .appTextStyle(.control)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity, minHeight: 44)
@@ -96,12 +131,19 @@ public struct PreviewPicker<Item: Identifiable, Preview: View, Thumbnail: View>:
         }
     }
 
+    func choose(_ item: Item) {
+        switch behavior {
+        case .action(let onSelect): onSelect(item)
+        case .immediate, .confirm: selection = item.id
+        }
+    }
+
     private func option(_ item: Item) -> some View {
         let isSelected = selection == item.id
         let shape = RoundedRectangle(cornerRadius: AppRadius.medium)
 
         return Button {
-            selection = item.id
+            choose(item)
         } label: {
             thumbnail(item)
                 .padding(AppSpacing.extraSmall)
