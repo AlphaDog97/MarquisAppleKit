@@ -497,7 +497,9 @@ Text(title)
 
 ## ArcWheelPicker
 
-在 Demo 的 Interactions 分组打开 Arc Wheel Picker。点按收起的当前行展开，拖动后松手吸附，点按任意可见行选中并收起。展开时占用约 5.5 行高度，建议提供 320 点宽度。
+在 Demo 的 Interactions 分组打开 Arc Wheel Picker，可切换 2、3、4、5 或 12 个选项。点按当前行展开，拖动后松手吸附，点按可见行选中并收起。建议提供 320 点宽度。
+
+2 到 5 个选项会全部显示，上下各留四分之一行。超过 5 个选项时，滚轮最多显示 5 行。指针和高亮会在首尾移动，主刻度与选项对齐，相邻选项之间有两根短刻度。
 
 ```swift
 // options 为 Identifiable 数组，selectedID 绑定到其中一个元素的 ID。

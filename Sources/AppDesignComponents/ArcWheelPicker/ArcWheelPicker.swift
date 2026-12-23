@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A compact selection that expands in place into a five-row wheel.
+/// A compact selection that expands in place to show up to five rows.
 /// Supply unique IDs and a selection from the collection. Empty input renders no control.
 public struct ArcWheelPicker<Item: Identifiable, Row: View>: View {
     private let items: [Item]
@@ -33,36 +33,10 @@ public struct ArcWheelPicker<Item: Identifiable, Row: View>: View {
     public var body: some View {
         if !items.isEmpty {
             let index = items.firstIndex { $0.id == selection } ?? 0
-            let position = ArcWheelLayout.position(CGFloat(index) - translation / stride, count: items.count)
-            ZStack(alignment: .leading) {
-                Button {
-                    choose(index, current: true)
-                } label: {
-                    Image(systemName: "arrowtriangle.right.fill")
-                        .font(.caption2)
-                        .frame(width: 44, height: stride)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .disabled(pendingClose || dragging)
-                .accessibilityHidden(true)
-
-                ArcWheelTicks(position: position, stride: stride)
-                    .padding(.leading, 47)
-                    .opacity(expanded ? 0.45 : 0)
-
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Color.primary.opacity(expanded ? 0.075 : 0))
-                        .frame(height: stride * 0.88)
-                    ForEach(ArcWheelLayout.visibleIndices(at: position, count: items.count), id: \.self) { i in
-                        option(i, selected: index, position: position)
-                    }
-                }
-                .padding(.leading, expanded ? 68 : 34)
-                .padding(.trailing, 14)
+            ArcWheelTrack(position: CGFloat(index) - translation / stride, count: items.count) { layout in
+                wheel(selected: index, layout: layout)
             }
-            .frame(height: expanded ? stride * 5.5 : stride)
+            .frame(height: expanded ? ArcWheelLayout.expandedHeight(count: items.count, stride: stride) : stride)
             .background(scheme == .dark ? Color(white: 0.14) : Color.white)
             .clipShape(RoundedRectangle(cornerRadius: expanded ? 24 : 14, style: .continuous))
             .contentShape(Rectangle())
@@ -78,15 +52,49 @@ public struct ArcWheelPicker<Item: Identifiable, Row: View>: View {
         }
     }
 
-    private func option(_ i: Int, selected: Int, position: CGFloat) -> some View {
+    private func wheel(selected index: Int, layout: ArcWheelLayout) -> some View {
+        ZStack(alignment: .leading) {
+            Button {
+                choose(index, current: true)
+            } label: {
+                Image(systemName: "arrowtriangle.right.fill")
+                    .font(.caption2)
+                    .frame(width: 44, height: stride)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(pendingClose || dragging)
+            .accessibilityHidden(true)
+
+            ArcWheelTicks(layout: layout, stride: stride)
+                .padding(.leading, 47)
+                .opacity(expanded ? 0.45 : 0)
+
+            ZStack {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color.primary.opacity(expanded ? 0.075 : 0))
+                    .frame(height: stride * 0.88)
+                ForEach(layout.rowIndices, id: \.self) { i in
+                    option(i, selected: index, layout: layout)
+                }
+            }
+            .padding(.leading, expanded ? 68 : 34)
+            .padding(.trailing, 14)
+        }
+        .offset(y: expanded ? layout.markerOffset * stride : 0)
+    }
+
+    private func option(_ i: Int, selected: Int, layout: ArcWheelLayout) -> some View {
         let current = i == selected
-        let hidden = !expanded && !current
+        let distance = layout.arcDistance(to: CGFloat(i))
+        let depth = min(3, abs(distance))
+        let visibility = expanded ? layout.visibility(at: CGFloat(i)) : (current ? 1.0 : 0.0)
         return Button {
             choose(i, current: current)
         } label: {
             row(items[i])
                 .font(.body)
-                .fontWeight(i == Int(position.rounded()) ? .semibold : .regular)
+                .fontWeight(i == Int(layout.position.rounded()) ? .semibold : .regular)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 12)
@@ -94,10 +102,11 @@ public struct ArcWheelPicker<Item: Identifiable, Row: View>: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .modifier(ArcWheelRowMotion(distance: CGFloat(i) - position, stride: stride))
-        .opacity(hidden ? 0 : 1)
-        .allowsHitTesting(!hidden && !pendingClose && !dragging && abs(CGFloat(i) - position) < 2.75)
-        .accessibilityHidden(hidden || abs(CGFloat(i) - position) > 2.5)
+        .scaleEffect(1 - 0.075 * depth, anchor: .leading)
+        .opacity(visibility * max(0, 1 - 0.35 * Double(depth)))
+        .offset(x: ArcWheelLayout.inset(distance, stride: stride), y: (CGFloat(i) - layout.position) * stride)
+        .allowsHitTesting(visibility >= 0.5 && !pendingClose && !dragging)
+        .accessibilityHidden(visibility < 0.5)
         .accessibilityAddTraits(current ? .isSelected : [])
     }
 
