@@ -1,0 +1,82 @@
+import AppDesignTokens
+import SwiftUI
+
+struct ArcMenuRequest {
+    let source: Anchor<CGRect>
+    let count: Int
+    let dismiss: @MainActor () -> Void
+    let rows: @MainActor () -> AnyView
+}
+
+enum ArcMenuRequestKey: PreferenceKey {
+    static var defaultValue: ArcMenuRequest? { nil }
+
+    static func reduce(value: inout ArcMenuRequest?, nextValue: () -> ArcMenuRequest?) {
+        value = nextValue() ?? value
+    }
+}
+
+public extension View {
+    /// Host the popup at screen level so a scrolling card or list row cannot clip it.
+    func arcMenuContainer() -> some View {
+        overlayPreferenceValue(ArcMenuRequestKey.self) { request in
+            ArcMenuOverlay(request: request)
+        }
+        .transformPreference(ArcMenuRequestKey.self) { $0 = nil }
+    }
+}
+
+private struct ArcMenuOverlay: View {
+    let request: ArcMenuRequest?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.layoutDirection) private var direction
+    @ScaledMetric(relativeTo: .body) private var menuWidth: CGFloat = 268
+    @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 52
+
+    var body: some View {
+        GeometryReader { proxy in
+            if let request {
+                Color.black.opacity(0.12)
+                    .ignoresSafeArea()
+                    .contentShape(Rectangle())
+                    .onTapGesture { request.dismiss() }
+                    .accessibilityHidden(true)
+                    .transition(.opacity)
+
+                popup(request, in: proxy)
+            }
+        }
+        .allowsHitTesting(request != nil)
+        .animation(reduceMotion ? AppMotion.quick : AppMotion.spring, value: request != nil)
+    }
+
+    private func popup(_ request: ArcMenuRequest, in proxy: GeometryProxy) -> some View {
+        let safe = proxy.safeAreaInsets
+        let margin = AppSpacing.small
+        let bounds = CGRect(
+            x: (direction == .leftToRight ? safe.leading : safe.trailing) + margin,
+            y: safe.top + margin,
+            width: max(0, proxy.size.width - safe.leading - safe.trailing - 2 * margin),
+            height: max(0, proxy.size.height - safe.top - safe.bottom - 2 * margin)
+        )
+        let placement = ArcMenuPlacement(
+            source: proxy[request.source], bounds: bounds,
+            width: min(400, menuWidth),
+            estimatedHeight: max(52, rowHeight) * CGFloat(request.count) + 2 * margin,
+            gap: margin
+        )
+        let region = placement.region
+        let anchor = UnitPoint(x: placement.originX, y: placement.opensUp ? 1 : 0)
+        let reveal: AnyTransition = reduceMotion
+            ? .opacity
+            : .scale(scale: 0.78, anchor: anchor).combined(with: .opacity)
+
+        return request.rows()
+            .accessibilityAddTraits(.isModal)
+            .accessibilityAction(.escape) { request.dismiss() }
+            .transition(reveal)
+            .frame(width: region.width, height: region.height,
+                   alignment: placement.opensUp ? .bottom : .top)
+            .position(x: region.midX, y: region.midY)
+    }
+}

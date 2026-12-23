@@ -10,6 +10,8 @@
 
 ### Added
 
+- 新增 `ArcMenu`，支持按内容展开、从卡片内指定位置弹出、点按选项执行与点按外围取消。iOS Demo 可切换选项数量。
+
 - 新增 `ArcWheelPicker`，支持弧形滚动、惯性吸附、点选收起及自定义行内容。
 
 - 新增 `SwapStack` 和 `ConfettiButton`，在 iOS Demo 中提供动态缩略图和交互示例。

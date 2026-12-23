@@ -40,6 +40,7 @@
 - `MetricOverviewRow`
 - `AppSegmentedPicker` 分段单选，支持文字或图标加文字
 - `ArcWheelPicker` 可折叠弧形滚轮
+- `ArcMenu` 在触发按钮旁展开的弧形操作菜单
 - Coach Mark 聚光灯引导
 - Action Prompt 统一确认框
 
@@ -506,6 +507,24 @@ ArcWheelPicker(options, selection: $selectedID, initiallyExpanded: true) { optio
 ```
 
 默认收起。空数组隐藏控件，找不到选中 ID 时临时显示首项。
+
+## ArcMenu
+
+适合点选后直接执行的少量操作。菜单按内容高度展开，靠近屏幕底部时可向上打开。点按外围或使用 VoiceOver 退出手势只会关闭菜单。只有点按选项才调用 `onSelect`，单个选项也需要点按。
+
+```swift
+// actions 为 Identifiable 数组。把容器放在列表或滚动视图外层。
+ScrollView {
+    ArcMenu(actions, onSelect: perform) { open in
+        Button("Start", action: open)
+    } row: { action in
+        Label(action.title, systemImage: action.symbol)
+    }
+}
+.arcMenuContainer()
+```
+
+默认以触发视图定位。在整张卡片可点的场景中，给卡片内的按钮外观加上 `.arcMenuAnchor()`，菜单就会贴近该位置。选项为空时禁用触发视图。可在 Demo 的 Interactions 分组打开 Arc Menu，切换选项数量体验。
 
 ## 抽取规则
 

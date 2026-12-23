@@ -17,7 +17,8 @@ struct ComponentExample: View {
     @State private var isSharePresented = false
 
     var body: some View {
-        if isThumbnail || [.coachMarks, .actionPrompt, .altitude, .confirmation, .badgePicker, .arcWheelPicker, .notificationPanel].contains(component) {
+        if isThumbnail || [.coachMarks, .actionPrompt, .altitude, .confirmation, .badgePicker,
+                           .arcWheelPicker, .arcMenu, .notificationPanel].contains(component) {
             example
         } else {
             ScrollView {
@@ -46,6 +47,8 @@ struct ComponentExample: View {
             CardStackDemo(isThumbnail: isThumbnail)
         case .arcWheelPicker:
             ArcWheelPickerDemo(isThumbnail: isThumbnail)
+        case .arcMenu:
+            ArcMenuDemo(isThumbnail: isThumbnail)
         case .arcIconPicker:
             ArcIconPickerDemo()
         case .primaryButton:
