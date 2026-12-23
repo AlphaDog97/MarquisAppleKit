@@ -55,36 +55,20 @@ public struct PrimaryButton: View {
                 }
 
                 Text(title)
-                    .appTextStyle(.control)
-                    .multilineTextAlignment(.center)
             }
-            .foregroundStyle(foreground ?? theme.onPrimary)
-            .padding(.horizontal, AppSpacing.medium)
-            .padding(.vertical, AppSpacing.medium)
-            .frame(minWidth: 44, maxWidth: expandsHorizontally ? .infinity : nil, minHeight: 44)
-            .background(tint ?? theme.primary)
-            .clipShape(
-                RoundedRectangle(
-                    cornerRadius: AppRadius.medium,
-                    style: .continuous
-                )
-            )
         }
-        .buttonStyle(PrimaryButtonStyle(isLoading: isLoading))
+        .buttonStyle(AppPrimaryButtonStyle(
+            isLoading: isLoading,
+            tint: tint,
+            foreground: foreground,
+            minimumHeight: 44,
+            cornerRadius: AppRadius.medium,
+            verticalPadding: AppSpacing.medium,
+            expandsHorizontally: expandsHorizontally
+        ))
         .disabled(isDisabled || isLoading)
         .animation(reduceMotion ? nil : AppMotion.quick, value: isLoading)
         .accessibilityLabel(Text(title))
         .accessibilityValue(isLoading ? loadingLabel : Text(""))
-    }
-}
-
-private struct PrimaryButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-    let isLoading: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .opacity(configuration.isPressed ? 0.78 : 1)
-            .opacity(isEnabled || isLoading ? 1 : 0.55)
     }
 }

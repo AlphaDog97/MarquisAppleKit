@@ -18,8 +18,10 @@ public struct ArcIconPicker<Item: Identifiable, Icon: View>: View {
     private let icon: (Item) -> Icon
 
     private let tint: Color?
+    private let requiresLongPressToDrag: Bool
     private let width: CGFloat = 86
     private let rowSpacing: CGFloat = 48
+    private let tickSpacing: CGFloat = 8
     private let hitSize: CGFloat = 44
     private let radius: CGFloat = 124
 
@@ -30,6 +32,7 @@ public struct ArcIconPicker<Item: Identifiable, Icon: View>: View {
         emptySelectionLabel: Text = Text("No selection"),
         optionLabel: @escaping (Item) -> Text,
         tint: Color? = nil,
+        requiresLongPressToDrag: Bool = false,
         @ViewBuilder icon: @escaping (Item) -> Icon
     ) {
         self.items = items
@@ -39,15 +42,17 @@ public struct ArcIconPicker<Item: Identifiable, Icon: View>: View {
         self.optionLabel = optionLabel
         self.icon = icon
         self.tint = tint
+        self.requiresLongPressToDrag = requiresLongPressToDrag
     }
 
     public var body: some View {
         let center = centerIndex(for: dragTranslation ?? 0)
         let animation = reduceMotion ? nil : AppMotion.spring
 
-        ZStack {
+        let picker = ZStack {
             if !items.isEmpty {
                 tickMarks
+                    .mask { Rectangle().padding(tickInsets(around: center)) }
 
                 ForEach(visibleRows(around: center)) { row in
                     let displacement = (CGFloat(row.index) - center) * rowSpacing
@@ -65,24 +70,25 @@ public struct ArcIconPicker<Item: Identifiable, Icon: View>: View {
         .frame(width: width, height: height)
         .clipped()
         .contentShape(Rectangle())
-        .highPriorityGesture(dragGesture, including: isEnabled && items.count > 1 ? .all : .none)
-        .opacity(isEnabled ? 1 : 0.55)
-        .animation(animation, value: selection)
-        .animation(animation, value: dragTranslation == nil)
-        .focusable(isEnabled && items.count > 1, interactions: .activate)
-        .onKeyPress(.upArrow) { adjust(by: -1) ? .handled : .ignored }
-        .onKeyPress(.downArrow) { adjust(by: 1) ? .handled : .ignored }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityLabel)
-        .accessibilityValue(selectedIndex.map { optionLabel(items[$0]) } ?? emptySelectionLabel)
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: _ = adjust(by: 1)
-            case .decrement: _ = adjust(by: -1)
-            @unknown default: break
+
+        attachDragGesture(to: picker)
+            .opacity(isEnabled ? 1 : 0.55)
+            .animation(animation, value: selection)
+            .animation(animation, value: dragTranslation == nil)
+            .focusable(isEnabled && items.count > 1, interactions: .activate)
+            .onKeyPress(.upArrow) { adjust(by: -1) ? .handled : .ignored }
+            .onKeyPress(.downArrow) { adjust(by: 1) ? .handled : .ignored }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(accessibilityLabel)
+            .accessibilityValue(selectedIndex.map { optionLabel(items[$0]) } ?? emptySelectionLabel)
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: _ = adjust(by: 1)
+                case .decrement: _ = adjust(by: -1)
+                @unknown default: break
+                }
             }
-        }
-        .accessibilityHidden(items.isEmpty)
+            .accessibilityHidden(items.isEmpty)
     }
 
     private var height: CGFloat { rowSpacing * 3 }
@@ -91,12 +97,24 @@ public struct ArcIconPicker<Item: Identifiable, Icon: View>: View {
         items.firstIndex { $0.id == selection }
     }
 
+    func tickInsets(around center: CGFloat) -> EdgeInsets {
+        // Trim one row at each endpoint, cutting halfway between ticks.
+        func inset(rows: CGFloat) -> CGFloat {
+            tickSpacing / 2 + max(0, 1 - rows) * rowSpacing
+        }
+
+        return EdgeInsets(
+            top: inset(rows: center), leading: 0,
+            bottom: inset(rows: CGFloat(items.count - 1) - center), trailing: 0
+        )
+    }
+
     private var tickMarks: some View {
         Canvas { context, size in
-            for offset in stride(from: -64, through: 64, by: 8) {
-                let isCenter = offset == 0
-                let length: CGFloat = isCenter ? 11 : (offset.isMultiple(of: 16) ? 5 : 3)
-                let dy = CGFloat(offset)
+            for index in -8...8 {
+                let isCenter = index == 0
+                let length: CGFloat = isCenter ? 11 : (index.isMultiple(of: 2) ? 5 : 3)
+                let dy = CGFloat(index) * tickSpacing
                 let leading = 3 + curveOffset(at: dy)
 
                 var tick = Path()
@@ -131,18 +149,53 @@ public struct ArcIconPicker<Item: Identifiable, Icon: View>: View {
         .buttonStyle(.plain)
     }
 
+    @ViewBuilder
+    private func attachDragGesture<Content: View>(to picker: Content) -> some View {
+        if requiresLongPressToDrag {
+            // The held drag must not take precedence over the icon buttons.
+            // Movement before the hold completes still belongs to the scroll view.
+            picker.simultaneousGesture(
+                dragGesture,
+                including: isEnabled && items.count > 1 ? .all : .subviews
+            )
+        } else {
+            picker.highPriorityGesture(
+                dragGesture,
+                including: isEnabled && items.count > 1 ? .all : .none
+            )
+        }
+    }
+
     private var dragGesture: some Gesture {
-        DragGesture(minimumDistance: 8)
-            .updating($dragTranslation) { value, translation, _ in
-                translation = value.translation.height
+        dragDistance
+            .updating($dragTranslation) { distance, translation, _ in
+                translation = distance
             }
-            .onEnded { value in
-                select(Int(centerIndex(for: value.translation.height).rounded()))
+            .onEnded { distance in
+                guard let distance else { return }
+                select(Int(centerIndex(for: distance).rounded()))
             }
     }
 
+    private var dragDistance: AnyGesture<CGFloat?> {
+        let drag = DragGesture(minimumDistance: requiresLongPressToDrag ? 6 : 8)
+        guard requiresLongPressToDrag else {
+            return AnyGesture(drag.map { Optional($0.translation.height) })
+        }
+
+        // Let the enclosing ScrollView win if the finger moves before the hold completes.
+        let heldDrag = LongPressGesture(minimumDuration: 0.2, maximumDistance: 8)
+            .sequenced(before: drag)
+            .map { phase -> CGFloat? in
+                guard case let .second(true, value) = phase else { return nil }
+                return value?.translation.height
+            }
+        return AnyGesture(heldDrag)
+    }
+
     private func centerIndex(for translation: CGFloat) -> CGFloat {
-        let center = CGFloat(selectedIndex ?? 0) - translation / rowSpacing
+        let sensitivity: CGFloat = requiresLongPressToDrag ? 1.15 : 1
+        let center = CGFloat(selectedIndex ?? 0) - translation * sensitivity / rowSpacing
         return min(max(0, center), CGFloat(max(0, items.count - 1)))
     }
 

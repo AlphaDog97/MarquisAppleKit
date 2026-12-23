@@ -1,18 +1,24 @@
 import AppDesignTokens
 import SwiftUI
 
-/// Presents a draft selection in a larger preview and applies it on explicit confirmation.
+/// Offers thumbnails as one-shot actions, immediate settings, or a draft with confirmation.
 public struct PreviewPicker<Item: Identifiable, Preview: View, Thumbnail: View>: View {
     @Environment(\.appTheme) private var theme
     @ScaledMetric(relativeTo: .body) private var minimumOptionWidth: CGFloat = 60
     @Binding private var selection: Item.ID?
 
+    private enum Behavior {
+        case action((Item) -> Void)
+        case immediate
+        case confirm(Text, (Item) -> Void)
+    }
+
     private let items: [Item]
-    private let confirmTitle: Text
+    private let behavior: Behavior
     private let accessibilityLabel: (Item) -> Text
     private let preview: (Item) -> Preview
     private let thumbnail: (Item) -> Thumbnail
-    private let onConfirm: (Item) -> Void
+    private let identifier: ((Item) -> String)?
 
     public init(
         items: [Item],
@@ -24,15 +30,65 @@ public struct PreviewPicker<Item: Identifiable, Preview: View, Thumbnail: View>:
         @ViewBuilder thumbnail: @escaping (Item) -> Thumbnail,
         onConfirm: @escaping (Item) -> Void
     ) {
+        self.init(
+            items: items, selection: selection, behavior: .confirm(confirmTitle, onConfirm),
+            accessibilityLabel: accessibilityLabel, identifier: nil,
+            minimumOptionWidth: minimumOptionWidth, preview: preview, thumbnail: thumbnail
+        )
+    }
+
+    /// Each tap writes directly to the setting. No draft or confirm button is created.
+    public init(
+        items: [Item],
+        immediateSelection: Binding<Item.ID>,
+        accessibilityLabel: @escaping (Item) -> Text,
+        accessibilityIdentifier: ((Item) -> String)? = nil,
+        minimumOptionWidth: CGFloat = 60,
+        @ViewBuilder preview: @escaping (Item) -> Preview,
+        @ViewBuilder thumbnail: @escaping (Item) -> Thumbnail
+    ) {
+        self.init(
+            items: items, selection: Binding<Item.ID?>(immediateSelection), behavior: .immediate,
+            accessibilityLabel: accessibilityLabel, identifier: accessibilityIdentifier,
+            minimumOptionWidth: minimumOptionWidth, preview: preview, thumbnail: thumbnail
+        )
+    }
+
+    /// Presents equally weighted choices when there is no initial selection to preview.
+    public init(
+        items: [Item],
+        accessibilityLabel: @escaping (Item) -> Text,
+        accessibilityIdentifier: ((Item) -> String)? = nil,
+        minimumOptionWidth: CGFloat = 60,
+        @ViewBuilder thumbnail: @escaping (Item) -> Thumbnail,
+        onSelect: @escaping (Item) -> Void
+    ) where Preview == EmptyView {
+        self.init(
+            items: items, selection: .constant(nil), behavior: .action(onSelect),
+            accessibilityLabel: accessibilityLabel, identifier: accessibilityIdentifier,
+            minimumOptionWidth: minimumOptionWidth, preview: { _ in EmptyView() }, thumbnail: thumbnail
+        )
+    }
+
+    private init(
+        items: [Item],
+        selection: Binding<Item.ID?>,
+        behavior: Behavior,
+        accessibilityLabel: @escaping (Item) -> Text,
+        identifier: ((Item) -> String)?,
+        minimumOptionWidth: CGFloat,
+        preview: @escaping (Item) -> Preview,
+        thumbnail: @escaping (Item) -> Thumbnail
+    ) {
+        precondition(minimumOptionWidth.isFinite && minimumOptionWidth > 0)
         self.items = items
         _selection = selection
-        self.confirmTitle = confirmTitle
+        self.behavior = behavior
         self.accessibilityLabel = accessibilityLabel
-        precondition(minimumOptionWidth.isFinite && minimumOptionWidth > 0)
+        self.identifier = identifier
         _minimumOptionWidth = ScaledMetric(wrappedValue: minimumOptionWidth, relativeTo: .body)
         self.preview = preview
         self.thumbnail = thumbnail
-        self.onConfirm = onConfirm
     }
 
     public var body: some View {
@@ -49,23 +105,36 @@ public struct PreviewPicker<Item: Identifiable, Preview: View, Thumbnail: View>:
                 spacing: AppSpacing.small
             ) {
                 ForEach(items) { item in
-                    option(item)
+                    if let identifier {
+                        option(item).accessibilityIdentifier(identifier(item))
+                    } else {
+                        option(item)
+                    }
                 }
             }
 
-            Button {
-                if let selectedItem {
-                    onConfirm(selectedItem)
+            if case let .confirm(title, apply) = behavior {
+                Button {
+                    if let selectedItem {
+                        apply(selectedItem)
+                    }
+                } label: {
+                    title
+                        .appTextStyle(.control)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
-            } label: {
-                confirmTitle
-                    .appTextStyle(.control)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                .buttonStyle(.borderedProminent)
+                .tint(theme.primary)
+                .disabled(selectedItem == nil)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(theme.primary)
-            .disabled(selectedItem == nil)
+        }
+    }
+
+    func choose(_ item: Item) {
+        switch behavior {
+        case .action(let onSelect): onSelect(item)
+        case .immediate, .confirm: selection = item.id
         }
     }
 
@@ -74,7 +143,7 @@ public struct PreviewPicker<Item: Identifiable, Preview: View, Thumbnail: View>:
         let shape = RoundedRectangle(cornerRadius: AppRadius.medium)
 
         return Button {
-            selection = item.id
+            choose(item)
         } label: {
             thumbnail(item)
                 .padding(AppSpacing.extraSmall)

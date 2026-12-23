@@ -72,7 +72,9 @@ public struct BodyMapMorphology: Equatable, Sendable {
         )
     }
 
-    func interpolated(from source: Self, progress: Float) -> Self {
+    /// Interpolates only the visual envelope. Supply finite progress between
+    /// compatible observations. Values outside zero through one stop at either end.
+    public func interpolated(from source: Self, progress: Float) -> Self {
         let progress = Double(min(max(progress, 0), 1))
         return Self(
             shoulders: mix(source.shoulders, shoulders, progress),

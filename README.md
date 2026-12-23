@@ -38,6 +38,9 @@
 - `EmptyStateView`
 - `SettingsRow`
 - `MetricOverviewRow`
+- `AppSegmentedPicker` 分段单选，支持文字或图标加文字
+- `ArcWheelPicker` 可折叠弧形滚轮
+- `ArcMenu` 在触发按钮旁展开的弧形操作菜单
 - Coach Mark 聚光灯引导
 - Action Prompt 统一确认框
 
@@ -77,7 +80,7 @@ Demo 支持 iOS 17+，直接引用本仓库的 `AppDesignComponents` Product。C
 
 - 紧凑卡片或工具区可设置 `CardContainer` 和 `PrimaryButton` 的 `expandsHorizontally: false`。`SettingsRow` 可用 `axis: .vertical` 将控件排到说明文字下方。
 - 列表内可用 `LoadingStateView(progress:)` 显示确定进度，用 `NotificationPanel(maximumContentHeight:)` 限制列表高度，并通过 `ProgressChecklist(allowsEditing: false)` 展示只读清单。
-- 对比多组数据时可给 `SelectableBarChart` 设定一致的 `maximumValue`，并以 `unselectedTint` 和 `minimumBarHeight` 自定义未选中柱体颜色与非零值最小显示高度。`ActivityHeatmap` 支持 `leadingEmptyCells` 对齐首行日期、`cellStyle: .roundedRectangle` 展示日期格，以及自定义日期文字、颜色与无障碍描述。日程时间轴可调整 `hourWidth`、初始滚动位置和时间标签。
+- 对比多组数据时可给 `SelectableBarChart` 设定一致的 `maximumValue`，并以 `unselectedTint` 和 `minimumBarHeight` 自定义未选中柱体颜色与非零值最小显示高度。使用 `hasData` 区分未记录与真实零值，将选择初始化为 `nil` 以隐藏标签，设置 `barAnimation: .whenVisible` 在滚动出现时播放增长动画（独立图表使用 `.onAppear`）。`ActivityHeatmap` 支持 `leadingEmptyCells` 对齐首行日期、`cellStyle: .roundedRectangle` 展示日期格，以及自定义日期文字、颜色与无障碍描述。日程时间轴可调整 `hourWidth`、初始滚动位置和时间标签。
 - `AppDatePicker` 可指定 `initialMonth` 或关闭滑动翻月。时间选择器可通过 `inputStyle` 选用表盘或系统控件，默认在 VoiceOver 或无障碍字号下使用系统控件。
 - 狭窄容器可使用 `BodyMapConfiguration(layout: .vertical)`。分享预览图和导出图可一起隐藏品牌区，分享面板可独立隐藏保存按钮。
 
@@ -194,6 +197,28 @@ struct ExampleView: View {
     }
 }
 ```
+
+### 分段选择器
+
+`AppSegmentedPicker` 直接读写页面提供的绑定。每项的值须唯一。重复点按选中项不会写入绑定，外部修改选中值也不会触发触觉反馈。
+
+```swift
+import AppDesignComponents
+import SwiftUI
+
+struct LibraryFilter: View {
+    @State private var favoritesOnly = false
+
+    var body: some View {
+        AppSegmentedPicker("Filter", selection: $favoritesOnly, options: [
+            .init(false, "All", systemImage: "square.grid.2x2"),
+            .init(true, "Favorites", systemImage: "star")
+        ])
+    }
+}
+```
+
+省略 `systemImage` 可只显示文字。组件默认横向等宽排列，空间不足或使用无障碍字号时改为纵向。选项支持独立的 `accessibilityIdentifier`。可用 `tint`、`unselectedColor`、`selectionBackground`、`minimumHeight` 和 `cornerRadius` 定制外观，通过 `feedbackEnabled` 绑定应用的触觉反馈偏好。
 
 ### 内容换位与完成反馈
 
@@ -469,6 +494,47 @@ Text(title)
 4. 使用字体的 PostScript Name，而不是假设文件名就是字体名。
 5. 不要让不需要字体资源的 App 被迫下载该 Target。
 6. 自定义字体仍应映射到现有语义角色，而不是在 Feature 中直接指定字号。
+
+## ArcWheelPicker
+
+在 Demo 的 Interactions 分组打开 Arc Wheel Picker，可切换 2、3、4、5 或 12 个选项。点按当前行展开，拖动后松手吸附，点按可见行选中并收起。建议提供 320 点宽度。
+
+2 到 5 个选项会全部显示，上下各留四分之一行。超过 5 个选项时，滚轮最多显示 5 行。指针和高亮会在首尾移动，主刻度与选项对齐，相邻选项之间有两根短刻度。
+
+```swift
+// options 为 Identifiable 数组，selectedID 绑定到其中一个元素的 ID。
+ArcWheelPicker(options, selection: $selectedID, initiallyExpanded: true) { option in
+    Label(option.title, systemImage: option.symbol)
+}
+```
+
+默认收起。空数组隐藏控件，找不到选中 ID 时临时显示首项。
+
+需要由外部按钮控制展开或协调多个滚轮时，使用 `isExpanded` 绑定。点按选项后，滚轮会在吸附完成时将绑定设为 `false`。拖动松手只更新选中值，滚轮保持展开。
+
+```swift
+ArcWheelPicker(options, selection: $selectedID, isExpanded: $isExpanded) { option in
+    Text(option.title)
+}
+```
+
+## ArcMenu
+
+适合点选后直接执行的少量操作。菜单按内容高度展开，靠近屏幕底部时可向上打开。点按外围或使用 VoiceOver 退出手势只会关闭菜单。只有点按选项才调用 `onSelect`，单个选项也需要点按。
+
+```swift
+// actions 为 Identifiable 数组。把容器放在列表或滚动视图外层。
+ScrollView {
+    ArcMenu(actions, onSelect: perform) { open in
+        Button("Start", action: open)
+    } row: { action in
+        Label(action.title, systemImage: action.symbol)
+    }
+}
+.arcMenuContainer()
+```
+
+默认以触发视图定位。在整张卡片可点的场景中，给卡片内的按钮外观加上 `.arcMenuAnchor()`，菜单就会贴近该位置。选项为空时禁用触发视图。可在 Demo 的 Interactions 分组打开 Arc Menu，切换选项数量体验。
 
 ## 抽取规则
 

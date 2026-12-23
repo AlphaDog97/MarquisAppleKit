@@ -7,12 +7,22 @@ struct ActionPromptButton: View {
 
     let action: ActionPromptAction
     let accent: Color
+    let feedbackEnabled: Bool
     let dismiss: @MainActor () -> Void
 
     @ViewBuilder
     var body: some View {
         if action.role == .cancel {
-            button.keyboardShortcut(.cancelAction)
+            identifiedButton.keyboardShortcut(.cancelAction)
+        } else {
+            identifiedButton
+        }
+    }
+
+    @ViewBuilder
+    private var identifiedButton: some View {
+        if let identifier = action.accessibilityIdentifier {
+            button.accessibilityIdentifier(identifier)
         } else {
             button
         }
@@ -21,7 +31,7 @@ struct ActionPromptButton: View {
     private var button: some View {
         Button {
             dismiss()
-            feedback()
+            if feedbackEnabled { feedback() }
             action.perform()
         } label: {
             Text(action.title)

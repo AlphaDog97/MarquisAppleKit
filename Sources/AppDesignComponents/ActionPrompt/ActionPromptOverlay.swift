@@ -39,7 +39,7 @@ struct ActionPromptOverlay: View {
         .accessibilityAddTraits(.isModal)
         .onAppear {
             titleIsFocused = true
-            feedbackForPresentation()
+            if prompt.feedbackEnabled { feedbackForPresentation() }
         }
     }
 

@@ -12,7 +12,7 @@ struct MetricEffectsDemo: View {
 
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var selectedHour: String? = "3:10 am"
+    @State private var selectedHour: String?
     @State private var moisture = 0.18
     @State private var heartRate = 171.0
 
@@ -79,6 +79,7 @@ struct MetricEffectsDemo: View {
             samples: Self.sleepSamples,
             selection: $selectedHour,
             tint: accent,
+            barAnimation: .onAppear,
             value: { Double($0.minutes) },
             label: { Text("\($0.id) · \($0.stage) \($0.minutes)m") }
         )

@@ -32,6 +32,7 @@ public struct ActionPromptAction: Identifiable {
     public let id: UUID
     public let title: LocalizedStringKey
     public let role: Role
+    public let accessibilityIdentifier: String?
 
     private let handler: @MainActor () -> Void
 
@@ -39,11 +40,13 @@ public struct ActionPromptAction: Identifiable {
         id: UUID = UUID(),
         _ title: LocalizedStringKey,
         role: Role,
+        accessibilityIdentifier: String? = nil,
         action: @escaping @MainActor () -> Void = {}
     ) {
         self.id = id
         self.title = title
         self.role = role
+        self.accessibilityIdentifier = accessibilityIdentifier
         handler = action
     }
 
@@ -64,6 +67,7 @@ public struct ActionPromptState: Identifiable {
     public let actions: [ActionPromptAction]
     public let dismissOnBackdropTap: Bool
     public let showsIcon: Bool
+    public let feedbackEnabled: Bool
 
     public init(
         id: UUID = UUID(),
@@ -75,7 +79,8 @@ public struct ActionPromptState: Identifiable {
         accent: Color? = nil,
         actions: [ActionPromptAction],
         dismissOnBackdropTap: Bool = false,
-        showsIcon: Bool = true
+        showsIcon: Bool = true,
+        feedbackEnabled: Bool = true
     ) {
         precondition(
             (1...3).contains(actions.count),
@@ -96,5 +101,6 @@ public struct ActionPromptState: Identifiable {
         self.actions = actions
         self.dismissOnBackdropTap = dismissOnBackdropTap
         self.showsIcon = showsIcon
+        self.feedbackEnabled = feedbackEnabled
     }
 }

@@ -6,7 +6,15 @@
 
 ## [Unreleased]
 
+- `SelectableBarChart` 支持缺失数据留空、选择有效性校验与无障碍跳过空位，并提供首次可见时柱体增长及数据变化动画。保持现有调用的动画默认行为。
+
 ### Added
+
+- `ArcWheelPicker` 新增 `isExpanded` 绑定，允许父视图协调多个滚轮的展开和收起，保留原有的 `initiallyExpanded` 用法。
+
+- 新增 `ArcMenu`，支持按内容展开、从卡片内指定位置弹出、点按选项执行与点按外围取消。iOS Demo 可切换选项数量。
+
+- 新增 `ArcWheelPicker`，支持弧形滚动、惯性吸附、点选收起及自定义行内容。
 
 - 新增 `SwapStack` 和 `ConfettiButton`，在 iOS Demo 中提供动态缩略图和交互示例。
 
@@ -24,6 +32,8 @@
 - 增加 BodyMap Morphology 的 Metal 实时渲染、static export、placeholder 与 hit testing 一致性支持。
 
 ### Changed
+
+- `ArcWheelPicker` 的展开高度和刻度随选项数量调整，最多显示 5 行。选中首项或末项时仍会填满可见区域。
 
 - 公共 SwiftUI 组件改用语义字体角色。
 - GoalMaster 的引导和确认框视觉实现已移除业务命名，并改用 `AppTheme` 与 `HapticFeedback`。

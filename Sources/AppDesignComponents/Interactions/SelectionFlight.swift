@@ -18,9 +18,15 @@ public enum SelectionFlightEndpoint: Hashable {
 
 public extension View {
     /// Marks the bounds of a source or destination graphic in the flight's container.
-    func selectionFlightEndpoint(_ endpoint: SelectionFlightEndpoint, in namespace: Namespace.ID) -> some View {
+    /// In a collection, activate only the two graphics participating in the current request.
+    func selectionFlightEndpoint(
+        _ endpoint: SelectionFlightEndpoint,
+        in namespace: Namespace.ID,
+        isActive: Bool = true
+    ) -> some View {
         anchorPreference(key: SelectionFlightAnchors.self, value: .bounds) {
-            [SelectionFlightAnchor(namespace: namespace, endpoint: endpoint): $0]
+            guard isActive else { return [:] }
+            return [SelectionFlightAnchor(namespace: namespace, endpoint: endpoint): $0]
         }
     }
 
@@ -31,7 +37,7 @@ public extension View {
         _ request: Binding<SelectionFlight<Item>?>,
         in namespace: Namespace.ID,
         animation: Animation = .easeInOut(duration: AppMotion.deliberateDuration),
-        onArrival: @escaping (Item) -> Void,
+        onArrival: @escaping (Item) -> Void = { _ in },
         @ViewBuilder graphic: @escaping (Item) -> Graphic
     ) -> some View {
         modifier(SelectionFlightModifier(
