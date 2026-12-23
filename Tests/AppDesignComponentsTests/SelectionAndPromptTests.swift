@@ -9,6 +9,26 @@ struct SelectionAndPromptTests {
     }
 
     @Test
+    func arcIconTicksFollowTheFirstAndLastIcons() {
+        func insets(_ count: Int, at center: CGFloat) -> EdgeInsets {
+            let picker = ArcIconPicker(
+                items: (0..<count).map(Option.init),
+                selection: .constant(0),
+                accessibilityLabel: Text("Options"),
+                optionLabel: { Text(String($0.id)) },
+                icon: { _ in EmptyView() }
+            )
+            return picker.tickInsets(around: center)
+        }
+
+        #expect(insets(3, at: 0) == EdgeInsets(top: 52, leading: 0, bottom: 4, trailing: 0))
+        #expect(insets(3, at: 1) == EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+        #expect(insets(3, at: 2) == EdgeInsets(top: 4, leading: 0, bottom: 52, trailing: 0))
+        #expect(insets(2, at: 0.5) == EdgeInsets(top: 28, leading: 0, bottom: 28, trailing: 0))
+        #expect(insets(1, at: 0) == EdgeInsets(top: 52, leading: 0, bottom: 52, trailing: 0))
+    }
+
+    @Test
     func immediateAndConfirmedPickersAcceptDifferentBindings() {
         let items = [Option(id: 1)]
         let immediate = PreviewPicker(

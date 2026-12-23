@@ -21,6 +21,7 @@ public struct ArcIconPicker<Item: Identifiable, Icon: View>: View {
     private let requiresLongPressToDrag: Bool
     private let width: CGFloat = 86
     private let rowSpacing: CGFloat = 48
+    private let tickSpacing: CGFloat = 8
     private let hitSize: CGFloat = 44
     private let radius: CGFloat = 124
 
@@ -51,6 +52,7 @@ public struct ArcIconPicker<Item: Identifiable, Icon: View>: View {
         let picker = ZStack {
             if !items.isEmpty {
                 tickMarks
+                    .mask { Rectangle().padding(tickInsets(around: center)) }
 
                 ForEach(visibleRows(around: center)) { row in
                     let displacement = (CGFloat(row.index) - center) * rowSpacing
@@ -95,12 +97,24 @@ public struct ArcIconPicker<Item: Identifiable, Icon: View>: View {
         items.firstIndex { $0.id == selection }
     }
 
+    func tickInsets(around center: CGFloat) -> EdgeInsets {
+        // Trim one row at each endpoint, cutting halfway between ticks.
+        func inset(rows: CGFloat) -> CGFloat {
+            tickSpacing / 2 + max(0, 1 - rows) * rowSpacing
+        }
+
+        return EdgeInsets(
+            top: inset(rows: center), leading: 0,
+            bottom: inset(rows: CGFloat(items.count - 1) - center), trailing: 0
+        )
+    }
+
     private var tickMarks: some View {
         Canvas { context, size in
-            for offset in stride(from: -64, through: 64, by: 8) {
-                let isCenter = offset == 0
-                let length: CGFloat = isCenter ? 11 : (offset.isMultiple(of: 16) ? 5 : 3)
-                let dy = CGFloat(offset)
+            for index in -8...8 {
+                let isCenter = index == 0
+                let length: CGFloat = isCenter ? 11 : (index.isMultiple(of: 2) ? 5 : 3)
+                let dy = CGFloat(index) * tickSpacing
                 let leading = 3 + curveOffset(at: dy)
 
                 var tick = Path()
