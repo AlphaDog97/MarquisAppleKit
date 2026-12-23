@@ -510,6 +510,14 @@ ArcWheelPicker(options, selection: $selectedID, initiallyExpanded: true) { optio
 
 默认收起。空数组隐藏控件，找不到选中 ID 时临时显示首项。
 
+需要由外部按钮控制展开或协调多个滚轮时，使用 `isExpanded` 绑定。点按选项后，滚轮会在吸附完成时将绑定设为 `false`。拖动松手只更新选中值，滚轮保持展开。
+
+```swift
+ArcWheelPicker(options, selection: $selectedID, isExpanded: $isExpanded) { option in
+    Text(option.title)
+}
+```
+
 ## ArcMenu
 
 适合点选后直接执行的少量操作。菜单按内容高度展开，靠近屏幕底部时可向上打开。点按外围或使用 VoiceOver 退出手势只会关闭菜单。只有点按选项才调用 `onSelect`，单个选项也需要点按。

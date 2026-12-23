@@ -10,6 +10,8 @@
 
 ### Added
 
+- `ArcWheelPicker` 新增 `isExpanded` 绑定，允许父视图协调多个滚轮的展开和收起，保留原有的 `initiallyExpanded` 用法。
+
 - 新增 `ArcMenu`，支持按内容展开、从卡片内指定位置弹出、点按选项执行与点按外围取消。iOS Demo 可切换选项数量。
 
 - 新增 `ArcWheelPicker`，支持弧形滚动、惯性吸附、点选收起及自定义行内容。

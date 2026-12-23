@@ -5,14 +5,9 @@ import SwiftUI
 public struct ArcWheelPicker<Item: Identifiable, Row: View>: View {
     private let items: [Item]
     private let row: (Item) -> Row
-    @Binding private var selection: Item.ID
-    @State private var expanded: Bool
-    @State private var translation: CGFloat = 0
-    @GestureState private var dragging = false
-    @State private var pendingClose = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var scheme
-    @ScaledMetric(relativeTo: .body) private var stride: CGFloat = 52
+    private let selection: Binding<Item.ID>
+    private var externalExpansion: Binding<Bool>?
+    @State private var localExpansion: Bool
 
     public init(
         _ items: [Item],
@@ -21,16 +16,47 @@ public struct ArcWheelPicker<Item: Identifiable, Row: View>: View {
         @ViewBuilder row: @escaping (Item) -> Row
     ) {
         self.items = items
-        self._selection = selection
-        self._expanded = State(initialValue: initiallyExpanded)
+        self.selection = selection
+        self._localExpansion = State(initialValue: initiallyExpanded)
         self.row = row
     }
+
+    /// Share expansion with a parent that coordinates this wheel with other controls.
+    public init(
+        _ items: [Item],
+        selection: Binding<Item.ID>,
+        isExpanded: Binding<Bool>,
+        @ViewBuilder row: @escaping (Item) -> Row
+    ) {
+        self.init(items, selection: selection, row: row)
+        self.externalExpansion = isExpanded
+    }
+
+    public var body: some View {
+        ArcWheelControl(
+            items: items, row: row, selection: selection,
+            expanded: externalExpansion ?? $localExpansion
+        )
+    }
+}
+
+private struct ArcWheelControl<Item: Identifiable, Row: View>: View {
+    let items: [Item]
+    let row: (Item) -> Row
+    @Binding var selection: Item.ID
+    @Binding var expanded: Bool
+    @State private var translation: CGFloat = 0
+    @GestureState private var dragging = false
+    @State private var pendingClose = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
+    @ScaledMetric(relativeTo: .body) private var stride: CGFloat = 52
 
     private var motion: Animation? {
         reduceMotion ? nil : .spring(duration: 0.38, bounce: 0.08)
     }
 
-    public var body: some View {
+    var body: some View {
         if !items.isEmpty {
             let index = items.firstIndex { $0.id == selection } ?? 0
             ArcWheelTrack(position: CGFloat(index) - translation / stride, count: items.count) { layout in
