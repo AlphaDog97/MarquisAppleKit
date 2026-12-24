@@ -1,8 +1,16 @@
 import SwiftUI
 
-/// A tap-only action menu. Place an arcMenuContainer outside the surrounding list or scroll view.
+public enum ArcMenuStyle: Sendable {
+    /// Full-width rows selected by tapping.
+    case list
+    /// Compact circular actions. Use a Label with a short title and an icon.
+    case fan
+}
+
+/// Place an arcMenuContainer outside the surrounding list or scroll view.
 public struct ArcMenu<Item: Identifiable, Trigger: View, Row: View>: View {
     private let items: [Item]
+    private let style: ArcMenuStyle
     private let onSelect: (Item) -> Void
     private let trigger: (@escaping () -> Void) -> Trigger
     private let row: (Item) -> Row
@@ -12,11 +20,13 @@ public struct ArcMenu<Item: Identifiable, Trigger: View, Row: View>: View {
 
     public init(
         _ items: [Item],
+        style: ArcMenuStyle = .list,
         onSelect: @escaping (Item) -> Void,
         @ViewBuilder trigger: @escaping (@escaping () -> Void) -> Trigger,
         @ViewBuilder row: @escaping (Item) -> Row
     ) {
         self.items = items
+        self.style = style
         self.onSelect = onSelect
         self.trigger = trigger
         self.row = row
@@ -44,10 +54,15 @@ public struct ArcMenu<Item: Identifiable, Trigger: View, Row: View>: View {
         let rows: @MainActor () -> AnyView = {
             AnyView(ArcMenuRows(items: items, onSelect: select, row: row))
         }
+        let fan: @MainActor (ArcMenuFanLayout) -> AnyView = { layout in
+            AnyView(ArcMenuFan(items: items, layout: layout, onSelect: select, dismiss: close, row: row))
+        }
+        let useFan = style == .fan
         return Color.clear
             .allowsHitTesting(false)
             .anchorPreference(key: ArcMenuRequestKey.self, value: .bounds) { bounds in
-                ArcMenuRequest(source: anchor ?? bounds, count: count, dismiss: dismiss, rows: rows)
+                ArcMenuRequest(source: anchor ?? bounds, count: count, dismiss: dismiss,
+                               rows: rows, fan: useFan ? fan : nil)
             }
     }
 

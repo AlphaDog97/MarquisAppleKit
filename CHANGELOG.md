@@ -10,6 +10,8 @@
 
 ### Added
 
+- `ArcMenu` 支持可选的 `.fan` 样式，可点按或滑动到圆形选项后松手执行。默认保留列表样式。
+
 - `ArcWheelPicker` 新增 `isExpanded` 绑定，允许父视图协调多个滚轮的展开和收起，保留原有的 `initiallyExpanded` 用法。
 
 - 新增 `ArcMenu`，支持按内容展开、从卡片内指定位置弹出、点按选项执行与点按外围取消。iOS Demo 可切换选项数量。
