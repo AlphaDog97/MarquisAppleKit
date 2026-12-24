@@ -520,7 +520,7 @@ ArcWheelPicker(options, selection: $selectedID, isExpanded: $isExpanded) { optio
 
 ## ArcMenu
 
-适合点选后直接执行的少量操作。菜单按内容高度展开，靠近屏幕底部时可向上打开。点按外围或使用 VoiceOver 退出手势只会关闭菜单。只有点按选项才调用 `onSelect`，单个选项也需要点按。
+适合选择后直接执行的少量操作。默认列表按内容高度展开，靠近屏幕底部时可向上打开。点按外围或使用 VoiceOver 退出手势只会关闭菜单。列表中只有点按选项才调用 `onSelect`，单个选项也需要点按。
 
 ```swift
 // actions 为 Identifiable 数组。把容器放在列表或滚动视图外层。
@@ -535,6 +535,8 @@ ScrollView {
 ```
 
 默认以触发视图定位。在整张卡片可点的场景中，给卡片内的按钮外观加上 `.arcMenuAnchor()`，菜单就会贴近该位置。选项为空时禁用触发视图。可在 Demo 的 Interactions 分组打开 Arc Menu，切换选项数量体验。
+
+给 `ArcMenu` 传入 `style: .fan`，可将带短标题和图标的 `Label` 排成扇形。按钮按数组顺序从左到右排列，优先向上展开。展开后可以点选，也可以从触发区域或任一选项滑到目标上松手，滑出选项再松手会取消。使用辅助功能字号或空间不足时自动使用列表。
 
 ## 抽取规则
 

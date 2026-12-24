@@ -4,6 +4,7 @@ import SwiftUI
 struct ArcMenuDemo: View {
     let isThumbnail: Bool
     @State private var count = 2
+    @State private var usesFan = false
     @State private var selected: Activity?
 
     private let activities = [
@@ -21,10 +22,11 @@ struct ArcMenuDemo: View {
                     ForEach(1...activities.count, id: \.self) { Text("\($0)") }
                 }
                 .pickerStyle(.segmented)
+                Toggle("Fan layout", isOn: $usesFan)
                 Spacer()
             }
 
-            ArcMenu(Array(activities.prefix(count)), onSelect: { selected = $0 }) { open in
+            ArcMenu(Array(activities.prefix(count)), style: usesFan ? .fan : .list, onSelect: { selected = $0 }) { open in
                 Button(action: open) {
                     Label(selected?.id ?? "Start", systemImage: selected?.symbol ?? "play.fill")
                         .font(.headline)

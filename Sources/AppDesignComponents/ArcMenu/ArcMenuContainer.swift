@@ -6,6 +6,7 @@ struct ArcMenuRequest {
     let count: Int
     let dismiss: @MainActor () -> Void
     let rows: @MainActor () -> AnyView
+    let fan: (@MainActor (ArcMenuFanLayout) -> AnyView)?
 }
 
 enum ArcMenuRequestKey: PreferenceKey {
@@ -30,6 +31,8 @@ private struct ArcMenuOverlay: View {
     let request: ArcMenuRequest?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.layoutDirection) private var direction
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .subheadline) private var diameter: CGFloat = 76
     @ScaledMetric(relativeTo: .body) private var menuWidth: CGFloat = 268
     @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 52
 
@@ -50,6 +53,7 @@ private struct ArcMenuOverlay: View {
         .animation(reduceMotion ? AppMotion.quick : AppMotion.spring, value: request != nil)
     }
 
+    @ViewBuilder
     private func popup(_ request: ArcMenuRequest, in proxy: GeometryProxy) -> some View {
         let safe = proxy.safeAreaInsets
         let margin = AppSpacing.small
@@ -59,8 +63,27 @@ private struct ArcMenuOverlay: View {
             width: max(0, proxy.size.width - safe.leading - safe.trailing - 2 * margin),
             height: max(0, proxy.size.height - safe.top - safe.bottom - 2 * margin)
         )
+        let source = proxy[request.source]
+        if let fan = request.fan, !typeSize.isAccessibilitySize,
+           let layout = ArcMenuFanLayout(source: source, bounds: bounds, count: request.count,
+                                         diameter: diameter, gap: margin) {
+            let origin = UnitPoint(x: source.midX / proxy.size.width, y: source.midY / proxy.size.height)
+            let reveal: AnyTransition = reduceMotion
+                ? .opacity
+                : .scale(scale: 0.1, anchor: origin).combined(with: .opacity)
+            fan(layout)
+                .frame(width: proxy.size.width, height: proxy.size.height)
+                .accessibilityAddTraits(.isModal)
+                .accessibilityAction(.escape) { request.dismiss() }
+                .transition(reveal)
+        } else {
+            list(request, source: source, bounds: bounds, margin: margin)
+        }
+    }
+
+    private func list(_ request: ArcMenuRequest, source: CGRect, bounds: CGRect, margin: CGFloat) -> some View {
         let placement = ArcMenuPlacement(
-            source: proxy[request.source], bounds: bounds,
+            source: source, bounds: bounds,
             width: min(400, menuWidth),
             estimatedHeight: max(52, rowHeight) * CGFloat(request.count) + 2 * margin,
             gap: margin
