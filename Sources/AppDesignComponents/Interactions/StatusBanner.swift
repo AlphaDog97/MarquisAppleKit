@@ -32,16 +32,28 @@ public struct StatusBanner: Equatable {
     }
 }
 
+/// A separate action keeps banner text equatable and leaves informational banners touch-through.
+public struct StatusBannerAction {
+    let title: String
+    let perform: @MainActor () -> Void
+
+    public init(_ title: String, perform: @escaping @MainActor () -> Void) {
+        self.title = title
+        self.perform = perform
+    }
+}
+
 public extension View {
     /// Apply to a screen's outer container. Update the value in place or pass nil to dismiss.
     func statusBanner(
         _ banner: StatusBanner?,
         edge: VerticalEdge = .top,
-        announcesChanges: Bool = true
+        announcesChanges: Bool = true,
+        action: StatusBannerAction? = nil
     ) -> some View {
         overlay(alignment: edge == .top ? .top : .bottom) {
-            StatusBannerOverlay(banner: banner, edge: edge, announcesChanges: announcesChanges)
-                .allowsHitTesting(false)
+            StatusBannerOverlay(banner: banner, edge: edge, announcesChanges: announcesChanges, action: action)
+                .allowsHitTesting(banner != nil && action != nil)
         }
     }
 }
@@ -54,6 +66,7 @@ private struct StatusBannerOverlay: View {
     let banner: StatusBanner?
     let edge: VerticalEdge
     let announcesChanges: Bool
+    let action: StatusBannerAction?
 
     var body: some View {
         ZStack {
@@ -112,6 +125,21 @@ private struct StatusBannerOverlay: View {
                         .appTextStyle(.metricCompact)
                         .foregroundStyle(tint)
                 }
+                if let action {
+                    Button {
+                        action.perform()
+                    } label: {
+                        Text(verbatim: action.title)
+                            .appTextStyle(.control)
+                            .foregroundStyle(theme.textPrimary)
+                            .padding(.horizontal, AppSpacing.small)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .background(tint.opacity(0.14), in: Capsule())
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .layoutPriority(1)
+                }
             }
         }
         .multilineTextAlignment(.leading)
@@ -122,6 +150,6 @@ private struct StatusBannerOverlay: View {
         .frame(maxWidth: 460)
         .background(theme.surface, in: .rect(cornerRadius: AppRadius.large))
         .shadow(color: .black.opacity(0.14), radius: 12, y: 4)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: action == nil ? .combine : .contain)
     }
 }
