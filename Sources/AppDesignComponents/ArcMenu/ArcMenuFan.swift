@@ -94,7 +94,7 @@ struct ArcMenuFan<Item: Identifiable, Row: View>: View {
     }
 }
 
-private struct ArcMenuFanLabelStyle: LabelStyle {
+struct ArcMenuFanLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         VStack(spacing: AppSpacing.extraSmall) {
             configuration.icon

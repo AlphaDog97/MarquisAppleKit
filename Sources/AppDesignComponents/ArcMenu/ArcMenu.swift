@@ -1,10 +1,14 @@
 import SwiftUI
 
-public enum ArcMenuStyle: Sendable {
+public enum ArcMenuStyle: Sendable, Hashable {
     /// Full-width rows selected by tapping.
     case list
     /// Compact circular actions. Use a Label with a short title and an icon.
     case fan
+    /// Two or three actions in place of the button. A narrow triple can open as a fan.
+    case inline
+    /// Prefer inline for two or three actions, a fan for larger groups, then rows.
+    case adaptive
 }
 
 /// Place an arcMenuContainer outside the surrounding list or scroll view.
@@ -17,6 +21,7 @@ public struct ArcMenu<Item: Identifiable, Trigger: View, Row: View>: View {
 
     @State private var isPresented = false
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(
         _ items: [Item],
@@ -48,7 +53,32 @@ public struct ArcMenu<Item: Identifiable, Trigger: View, Row: View>: View {
             .onDisappear { close() }
     }
 
+    @ViewBuilder
     private func presentation(at anchor: Anchor<CGRect>?) -> some View {
+        let layouts = ArcMenuLayouts(style: typeSize.isAccessibilitySize ? .list : style, count: items.count)
+        if layouts.needsMeasurement {
+            // The fan uses a different font and insets. Measure both candidates at their natural sizes.
+            Color.clear
+                .overlay {
+                    if layouts.inline {
+                        ArcMenuLabelMeasure(items: items, style: .inline, row: row)
+                    }
+                    if layouts.fan {
+                        ArcMenuLabelMeasure(items: items, style: .fan, row: row)
+                    }
+                }
+                .backgroundPreferenceValue(ArcMenuLabelSizeKey.self) { sizes in
+                    if layouts.hasMeasurements(sizes) {
+                        request(at: anchor, layouts: layouts, sizes: sizes)
+                    }
+                }
+                .allowsHitTesting(false)
+        } else {
+            request(at: anchor, layouts: layouts, sizes: [:])
+        }
+    }
+
+    private func request(at anchor: Anchor<CGRect>?, layouts: ArcMenuLayouts, sizes: [ArcMenuStyle: CGSize]) -> some View {
         let count = items.count
         let dismiss: @MainActor () -> Void = close
         let rows: @MainActor () -> AnyView = {
@@ -57,12 +87,15 @@ public struct ArcMenu<Item: Identifiable, Trigger: View, Row: View>: View {
         let fan: @MainActor (ArcMenuFanLayout) -> AnyView = { layout in
             AnyView(ArcMenuFan(items: items, layout: layout, onSelect: select, dismiss: close, row: row))
         }
-        let useFan = style == .fan
+        let inline: @MainActor (ArcMenuInlineLayout) -> AnyView = { layout in
+            AnyView(ArcMenuInline(items: items, layout: layout, onSelect: select, dismiss: close, row: row))
+        }
         return Color.clear
             .allowsHitTesting(false)
             .anchorPreference(key: ArcMenuRequestKey.self, value: .bounds) { bounds in
-                ArcMenuRequest(source: anchor ?? bounds, count: count, dismiss: dismiss,
-                               rows: rows, fan: useFan ? fan : nil)
+                ArcMenuRequest(source: anchor ?? bounds, count: count, labelSizes: sizes,
+                               dismiss: dismiss, rows: rows, fan: layouts.fan ? fan : nil,
+                               inline: layouts.inline ? inline : nil)
             }
     }
 

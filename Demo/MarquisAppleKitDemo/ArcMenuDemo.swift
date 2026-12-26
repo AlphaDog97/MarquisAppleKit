@@ -3,8 +3,8 @@ import SwiftUI
 
 struct ArcMenuDemo: View {
     let isThumbnail: Bool
-    @State private var count = 2
-    @State private var usesFan = false
+    @State private var count = 3
+    @State private var style: ArcMenuStyle = .adaptive
     @State private var selected: Activity?
 
     private let activities = [
@@ -22,16 +22,21 @@ struct ArcMenuDemo: View {
                     ForEach(1...activities.count, id: \.self) { Text("\($0)") }
                 }
                 .pickerStyle(.segmented)
-                Toggle("Fan layout", isOn: $usesFan)
+                Picker("Layout", selection: $style) {
+                    Text("List").tag(ArcMenuStyle.list)
+                    Text("Fan").tag(ArcMenuStyle.fan)
+                    Text("Inline").tag(ArcMenuStyle.inline)
+                    Text("Adaptive").tag(ArcMenuStyle.adaptive)
+                }
+                .pickerStyle(.segmented)
                 Spacer()
             }
 
-            ArcMenu(Array(activities.prefix(count)), style: usesFan ? .fan : .list, onSelect: { selected = $0 }) { open in
+            ArcMenu(Array(activities.prefix(count)), style: style, onSelect: { selected = $0 }) { open in
                 Button(action: open) {
                     Label(selected?.id ?? "Start", systemImage: selected?.symbol ?? "play.fill")
                         .font(.headline)
-                        .padding(.horizontal, 20)
-                        .frame(minHeight: 44)
+                        .frame(minWidth: count == 3 ? 218 : 138, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.capsule)

@@ -10,6 +10,8 @@
 
 ### Added
 
+- `ArcMenu` 新增 `.inline` 和 `.adaptive` 样式，支持两项或三项原位展开、滑动高亮和滑出取消。三项在原位放不下时依次尝试扇形和列表。
+
 - `ArcMenu` 支持可选的 `.fan` 样式，可点按或滑动到圆形选项后松手执行。默认保留列表样式。
 
 - `ArcWheelPicker` 新增 `isExpanded` 绑定，允许父视图协调多个滚轮的展开和收起，保留原有的 `initiallyExpanded` 用法。
