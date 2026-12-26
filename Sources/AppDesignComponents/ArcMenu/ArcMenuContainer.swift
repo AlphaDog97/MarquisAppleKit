@@ -4,9 +4,17 @@ import SwiftUI
 struct ArcMenuRequest {
     let source: Anchor<CGRect>
     let count: Int
+    let labelSize: CGSize?
     let dismiss: @MainActor () -> Void
     let rows: @MainActor () -> AnyView
     let fan: (@MainActor (ArcMenuFanLayout) -> AnyView)?
+    let inline: (@MainActor (ArcMenuInlineLayout) -> AnyView)?
+
+    func fitsFan(diameter: CGFloat) -> Bool {
+        // Explicit fans retain their original label scaling.
+        guard let labelSize else { return true }
+        return labelSize.width <= diameter - 4 && labelSize.height <= diameter - 12
+    }
 }
 
 enum ArcMenuRequestKey: PreferenceKey {
@@ -39,13 +47,6 @@ private struct ArcMenuOverlay: View {
     var body: some View {
         GeometryReader { proxy in
             if let request {
-                Color.black.opacity(0.12)
-                    .ignoresSafeArea()
-                    .contentShape(Rectangle())
-                    .onTapGesture { request.dismiss() }
-                    .accessibilityHidden(true)
-                    .transition(.opacity)
-
                 popup(request, in: proxy)
             }
         }
@@ -64,21 +65,41 @@ private struct ArcMenuOverlay: View {
             height: max(0, proxy.size.height - safe.top - safe.bottom - 2 * margin)
         )
         let source = proxy[request.source]
-        if let fan = request.fan, !typeSize.isAccessibilitySize,
-           let layout = ArcMenuFanLayout(source: source, bounds: bounds, count: request.count,
-                                         diameter: diameter, gap: margin) {
-            let origin = UnitPoint(x: source.midX / proxy.size.width, y: source.midY / proxy.size.height)
-            let reveal: AnyTransition = reduceMotion
-                ? .opacity
-                : .scale(scale: 0.1, anchor: origin).combined(with: .opacity)
-            fan(layout)
-                .frame(width: proxy.size.width, height: proxy.size.height)
+        if let inline = request.inline, let size = request.labelSize, !typeSize.isAccessibilitySize,
+           let layout = ArcMenuInlineLayout(source: source, bounds: bounds, labelSize: size) {
+            backdrop(request, opacity: 0.03)
+            inline(layout)
                 .accessibilityAddTraits(.isModal)
                 .accessibilityAction(.escape) { request.dismiss() }
-                .transition(reveal)
+                .transition(layout.transition(reduceMotion: reduceMotion))
+                .position(x: source.midX, y: source.midY)
         } else {
-            list(request, source: source, bounds: bounds, margin: margin)
+            backdrop(request, opacity: 0.12)
+            if let fan = request.fan, !typeSize.isAccessibilitySize, request.fitsFan(diameter: diameter),
+               let layout = ArcMenuFanLayout(source: source, bounds: bounds, count: request.count,
+                                             diameter: diameter, gap: margin) {
+                let origin = UnitPoint(x: source.midX / proxy.size.width, y: source.midY / proxy.size.height)
+                let reveal: AnyTransition = reduceMotion
+                    ? .opacity
+                    : .scale(scale: 0.1, anchor: origin).combined(with: .opacity)
+                fan(layout)
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .accessibilityAddTraits(.isModal)
+                    .accessibilityAction(.escape) { request.dismiss() }
+                    .transition(reveal)
+            } else {
+                list(request, source: source, bounds: bounds, margin: margin)
+            }
         }
+    }
+
+    private func backdrop(_ request: ArcMenuRequest, opacity: Double) -> some View {
+        Color.black.opacity(opacity)
+            .ignoresSafeArea()
+            .contentShape(Rectangle())
+            .onTapGesture { request.dismiss() }
+            .accessibilityHidden(true)
+            .transition(.opacity)
     }
 
     private func list(_ request: ArcMenuRequest, source: CGRect, bounds: CGRect, margin: CGFloat) -> some View {
