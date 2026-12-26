@@ -7,11 +7,9 @@ struct ArcMenuRows<Item: Identifiable, Row: View>: View {
     let row: (Item) -> Row
 
     @Environment(\.appTheme) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 24
     @AccessibilityFocusState private var focusedIndex: Int?
-    @State private var unfolded = false
 
     var body: some View {
         ViewThatFits(in: .vertical) {
@@ -19,6 +17,7 @@ struct ArcMenuRows<Item: Identifiable, Row: View>: View {
             ScrollView {
                 options
             }
+            .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
         }
         .padding(AppSpacing.small)
@@ -37,10 +36,7 @@ struct ArcMenuRows<Item: Identifiable, Row: View>: View {
         }
         .shadow(color: .black.opacity(0.14), radius: 16, y: 6)
         .accessibilityElement(children: .contain)
-        .onAppear {
-            focusedIndex = 0
-            withAnimation(reduceMotion ? nil : AppMotion.spring) { unfolded = true }
-        }
+        .onAppear { focusedIndex = 0 }
     }
 
     private var options: some View {
@@ -50,13 +46,11 @@ struct ArcMenuRows<Item: Identifiable, Row: View>: View {
                     onSelect(item)
                 } label: {
                     row(item)
+                        .labelStyle(ArcMenuRowLabelStyle(iconWidth: iconWidth))
                         .appTextStyle(.body)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                        .offset(x: inset(for: index))
-                        .padding(.trailing, items.count > 2 && !typeSize.isAccessibilitySize ? 12 : 0)
-                        .padding(.horizontal, AppSpacing.small)
-                        .padding(.vertical, AppSpacing.small)
+                        .padding(AppSpacing.small)
                         .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                         .contentShape(Rectangle())
                 }
@@ -65,14 +59,16 @@ struct ArcMenuRows<Item: Identifiable, Row: View>: View {
             }
         }
     }
+}
 
-    private func inset(for index: Int) -> CGFloat {
-        guard items.count > 1, !typeSize.isAccessibilitySize else { return 0 }
-        let progress = CGFloat(index) / CGFloat(items.count - 1)
-        // A pair lines up after the reveal. Longer menus keep a symmetric arc.
-        let distance = items.count == 2 ? 0 : 2 * progress - 1
-        let resting = ArcWheelLayout.inset(distance, stride: 72)
-        return unfolded || reduceMotion ? resting : ArcWheelLayout.inset(1 + progress, stride: 52)
+private struct ArcMenuRowLabelStyle: LabelStyle {
+    let iconWidth: CGFloat
+
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: AppSpacing.small) {
+            configuration.icon.frame(width: iconWidth)
+            configuration.title
+        }
     }
 }
 
