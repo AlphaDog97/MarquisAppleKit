@@ -1,6 +1,33 @@
 import AppDesignTokens
 import SwiftUI
 
+/// Candidate order is inline, fan, then rows. An explicit fan keeps its own label scaling.
+struct ArcMenuLayouts {
+    let style: ArcMenuStyle
+    let count: Int
+
+    var inline: Bool {
+        (style == .inline || style == .adaptive) && (2...3).contains(count)
+    }
+
+    var fan: Bool {
+        switch style {
+        case .list: false
+        case .fan: true
+        case .inline: count == 3
+        case .adaptive: count >= 3
+        }
+    }
+
+    var needsMeasurement: Bool {
+        inline || (style == .adaptive && fan)
+    }
+
+    func hasMeasurements(_ sizes: [ArcMenuStyle: CGSize]) -> Bool {
+        (!inline || sizes[.inline] != nil) && (!fan || sizes[.fan] != nil)
+    }
+}
+
 /// Size of the largest uncompressed option, using the same styles as the popup.
 struct ArcMenuLabelMeasure<Item: Identifiable, Row: View>: View {
     let items: [Item]
@@ -21,7 +48,7 @@ struct ArcMenuLabelMeasure<Item: Identifiable, Row: View>: View {
         .hidden()
         .background {
             GeometryReader { proxy in
-                Color.clear.preference(key: ArcMenuLabelSizeKey.self, value: proxy.size)
+                Color.clear.preference(key: ArcMenuLabelSizeKey.self, value: [style: proxy.size])
             }
         }
         .accessibilityHidden(true)
@@ -29,11 +56,10 @@ struct ArcMenuLabelMeasure<Item: Identifiable, Row: View>: View {
 }
 
 enum ArcMenuLabelSizeKey: PreferenceKey {
-    static var defaultValue: CGSize { .zero }
+    static var defaultValue: [ArcMenuStyle: CGSize] { [:] }
 
-    static func reduce(value: inout CGSize, nextValue: () -> CGSize) {
-        let next = nextValue()
-        value = CGSize(width: max(value.width, next.width), height: max(value.height, next.height))
+    static func reduce(value: inout [ArcMenuStyle: CGSize], nextValue: () -> [ArcMenuStyle: CGSize]) {
+        value.merge(nextValue()) { _, next in next }
     }
 }
 

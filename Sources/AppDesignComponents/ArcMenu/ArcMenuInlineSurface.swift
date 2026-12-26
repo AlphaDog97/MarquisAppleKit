@@ -36,13 +36,17 @@ extension ArcMenuInlineLayout {
     @MainActor
     func transition(reduceMotion: Bool) -> AnyTransition {
         guard !reduceMotion else { return .opacity }
-        let reveal = AnyTransition.modifier(
-            active: ArcMenuInlineMorph(layout: self, collapsed: true),
-            identity: ArcMenuInlineMorph(layout: self, collapsed: false)
-        )
         return .asymmetric(
-            insertion: reveal.animation(AppMotion.spring),
-            removal: reveal.animation(.easeInOut(duration: 0.20))
+            insertion: morph(closing: false).animation(AppMotion.spring),
+            removal: morph(closing: true).animation(.easeInOut(duration: 0.22))
+        )
+    }
+
+    @MainActor
+    private func morph(closing: Bool) -> AnyTransition {
+        .modifier(
+            active: ArcMenuInlineMorph(layout: self, collapsed: true, closing: closing),
+            identity: ArcMenuInlineMorph(layout: self, collapsed: false, closing: closing)
         )
     }
 }
@@ -50,11 +54,15 @@ extension ArcMenuInlineLayout {
 private struct ArcMenuInlineMorph: ViewModifier {
     let layout: ArcMenuInlineLayout
     let collapsed: Bool
+    let closing: Bool
     @Environment(\.appTheme) private var theme
 
     func body(content: Content) -> some View {
         let size = layout.frame.size
         content
+            // Clear the actions before the underlying launch status becomes readable.
+            .opacity(closing && collapsed ? 0 : 1)
+            .animation(closing ? .easeOut(duration: 0.13) : nil, value: collapsed)
             .overlay {
                 // Carry the button tint through the handoff, keeping the two sets of text apart.
                 RoundedRectangle(cornerRadius: collapsed ? size.height / 2 : 18, style: .continuous)

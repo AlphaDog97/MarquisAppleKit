@@ -29,11 +29,14 @@ struct ArcMenuInline<Item: Identifiable, Row: View>: View {
         .background { highlight }
         .background { ArcMenuInlineSurface() }
         .overlay {
-            Rectangle()
-                .fill(theme.textPrimary.opacity(0.16))
-                .frame(width: 1, height: layout.frame.height * 0.55)
-                .opacity(highlighted == nil ? 1 : 0)
-                .allowsHitTesting(false)
+            ForEach(1..<layout.count, id: \.self) { boundary in
+                Rectangle()
+                    .fill(theme.textPrimary.opacity(0.16))
+                    .frame(width: 1, height: layout.frame.height * 0.55)
+                    .position(x: CGFloat(boundary) * layout.cellWidth, y: layout.frame.height / 2)
+                    .opacity(highlighted == nil ? 1 : 0)
+                    .allowsHitTesting(false)
+            }
         }
         .environment(\.layoutDirection, .leftToRight)
         .highPriorityGesture(slide)
@@ -48,16 +51,18 @@ struct ArcMenuInline<Item: Identifiable, Row: View>: View {
     }
 
     private func option(_ item: Item, index: Int) -> some View {
-        Button {
+        let visible = revealed || reduceMotion
+        let offset = layout.frame.width / 2 - layout.centerX(for: index)
+        return Button {
             HapticFeedback.selection()
             onSelect(item)
         } label: {
             row(item)
                 .labelStyle(ArcMenuInlineLabelStyle())
-                .opacity(reduceMotion || revealed ? 1 : 0)
-                .offset(y: reduceMotion || revealed ? 0 : 5)
-                .animation(reduceMotion ? nil : AppMotion.quick.delay(0.05 + Double(index) * 0.04), value: revealed)
-                .frame(width: layout.frame.width / 2, height: layout.frame.height)
+                .opacity(visible ? 1 : 0)
+                .offset(x: visible ? 0 : offset * 0.15, y: visible ? 0 : 5)
+                .animation(reduceMotion ? nil : AppMotion.quick.delay(0.04 + Double(index) * 0.035), value: revealed)
+                .frame(width: layout.cellWidth, height: layout.frame.height)
                 .contentShape(Rectangle())
         }
         .buttonStyle(ArcMenuInlinePressStyle(
@@ -69,13 +74,11 @@ struct ArcMenuInline<Item: Identifiable, Row: View>: View {
     @ViewBuilder
     private var highlight: some View {
         if let location, let highlighted {
-            let width = layout.frame.width / 2
-            let center = min(max(width / 2, location.x), width * 1.5)
+            let center = reduceMotion ? layout.centerX(for: highlighted) : layout.highlightX(at: location.x)
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(theme.primary.opacity(0.16))
-                .frame(width: width - 6, height: layout.frame.height - 6)
-                .position(x: reduceMotion ? (CGFloat(highlighted) + 0.5) * width : center,
-                          y: layout.frame.height / 2)
+                .frame(width: layout.cellWidth - 6, height: layout.frame.height - 6)
+                .position(x: center, y: layout.frame.height / 2)
                 .allowsHitTesting(false)
         }
     }

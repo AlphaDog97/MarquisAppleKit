@@ -4,7 +4,7 @@ import SwiftUI
 struct ArcMenuRequest {
     let source: Anchor<CGRect>
     let count: Int
-    let labelSize: CGSize?
+    let labelSizes: [ArcMenuStyle: CGSize]
     let dismiss: @MainActor () -> Void
     let rows: @MainActor () -> AnyView
     let fan: (@MainActor (ArcMenuFanLayout) -> AnyView)?
@@ -12,7 +12,7 @@ struct ArcMenuRequest {
 
     func fitsFan(diameter: CGFloat) -> Bool {
         // Explicit fans retain their original label scaling.
-        guard let labelSize else { return true }
+        guard let labelSize = labelSizes[.fan] else { return true }
         return labelSize.width <= diameter - 4 && labelSize.height <= diameter - 12
     }
 }
@@ -65,8 +65,8 @@ private struct ArcMenuOverlay: View {
             height: max(0, proxy.size.height - safe.top - safe.bottom - 2 * margin)
         )
         let source = proxy[request.source]
-        if let inline = request.inline, let size = request.labelSize, !typeSize.isAccessibilitySize,
-           let layout = ArcMenuInlineLayout(source: source, bounds: bounds, labelSize: size) {
+        if let inline = request.inline, let size = request.labelSizes[.inline], !typeSize.isAccessibilitySize,
+           let layout = ArcMenuInlineLayout(source: source, bounds: bounds, count: request.count, labelSize: size) {
             backdrop(request, opacity: 0.03)
             inline(layout)
                 .accessibilityAddTraits(.isModal)

@@ -3,7 +3,7 @@ import SwiftUI
 
 struct ArcMenuDemo: View {
     let isThumbnail: Bool
-    @State private var count = 2
+    @State private var count = 3
     @State private var style: ArcMenuStyle = .adaptive
     @State private var selected: Activity?
 
@@ -36,7 +36,7 @@ struct ArcMenuDemo: View {
                 Button(action: open) {
                     Label(selected?.id ?? "Start", systemImage: selected?.symbol ?? "play.fill")
                         .font(.headline)
-                        .frame(minWidth: 138, minHeight: 44)
+                        .frame(minWidth: count == 3 ? 218 : 138, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.capsule)
