@@ -151,6 +151,8 @@ struct ComponentExample: View {
             ScheduleEffectsDemo(effect: .arcProgress, isThumbnail: isThumbnail, isVisible: isVisible)
         case .scheduleTimeline:
             ScheduleEffectsDemo(effect: .timeline, isThumbnail: isThumbnail, isVisible: isVisible)
+        case .milestoneProgress:
+            MilestoneProgressDemo(isThumbnail: isThumbnail, isVisible: isVisible)
         case .swipeInbox:
             ActivityEffectsDemo(effect: .inbox, isThumbnail: isThumbnail, isVisible: isVisible)
         case .elapsedTime:

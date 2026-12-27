@@ -9,53 +9,115 @@ struct NotificationPanelDemo: View {
     @AccessibilityFocusState private var bellFocused: Bool
     @State private var items = NotificationPanelDemo.sampleItems
     @State private var isPresented = false
+    @State private var appearance = PanelAppearance()
+
+    private struct PanelAppearance: Equatable {
+        var blurRadius = 6.0
+        var backdropOpacity = 0.24
+        var shadowOpacity = 0.0
+
+        var shadow: ShadowStyle? {
+            guard shadowOpacity > 0 else { return nil }
+            return .drop(color: .black.opacity(shadowOpacity), radius: 10, y: 4)
+        }
+    }
 
     var body: some View {
         if isThumbnail {
             panel(maximumContentHeight: nil, onDismiss: nil)
         } else {
             GeometryReader { geometry in
-                let topPadding: CGFloat = 8
-                let islandDistance = topPadding + geometry.safeAreaInsets.top / 2 + 16
+                let wide = geometry.size.width > geometry.size.height
+                let layout = wide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
 
-                ZStack(alignment: .top) {
-                    inboxScreen
-                        .blur(radius: isPresented && !reduceMotion ? 6 : 0)
-                        .allowsHitTesting(!isPresented)
-                        .accessibilityHidden(isPresented)
-
-                    if isPresented {
-                        Color.black.opacity(0.24)
-                            .ignoresSafeArea()
-                            .onTapGesture(perform: closePanel)
-                            .accessibilityHidden(true)
-                            .transition(.opacity)
-                            .zIndex(1)
+                layout {
+                    preview
+                    // Keep the controls outside the modal backdrop for live comparisons.
+                    ViewThatFits(in: .vertical) {
+                        appearanceControls
+                        ScrollView { appearanceControls }
                     }
-
-                    // Keep the panel measured while closed so opening uses its actual content height.
-                    panel(
-                        maximumContentHeight: min(340, max(88, geometry.size.height - 144)),
-                        onDismiss: closePanel
+                    .frame(
+                        maxWidth: wide ? min(380, geometry.size.width * 0.45) : .infinity,
+                        maxHeight: wide ? .infinity : geometry.size.height * 0.45
                     )
-                    .frame(maxWidth: 460)
-                    .modifier(IslandPanelReveal(
-                        progress: reduceMotion || isPresented ? 1 : 0,
-                        islandDistance: islandDistance
-                    ))
-                    .opacity(reduceMotion && !isPresented ? 0 : 1)
-                    .allowsHitTesting(isPresented)
-                    .accessibilityHidden(!isPresented)
-                    .accessibilityAddTraits(.isModal)
-                    .accessibilityAction(.escape, closePanel)
-                    .padding(.horizontal, 10)
-                    .padding(.top, topPadding)
-                    .zIndex(2)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
+            }
+            .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
+            .onChange(of: isPresented) { _, presented in
+                bellFocused = !presented
             }
             .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+
+    private var preview: some View {
+        GeometryReader { geometry in
+            inboxScreen
+                .islandPresentation(
+                    isPresented: $isPresented,
+                    backgroundBlurRadius: appearance.blurRadius,
+                    backdropOpacity: appearance.backdropOpacity,
+                    panelShadow: appearance.shadow
+                ) {
+                    panel(
+                        maximumContentHeight: min(340, max(88, geometry.size.height - 144)),
+                        onDismiss: { isPresented = false }
+                    )
+                }
+        }
+    }
+
+    private var appearanceControls: some View {
+        CardContainer {
+            VStack(spacing: 8) {
+                HStack {
+                    Text("Panel appearance")
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    Button("Reset", systemImage: "arrow.counterclockwise") {
+                        appearance = PanelAppearance()
+                    }
+                    .frame(minHeight: 44)
+                    .disabled(appearance == PanelAppearance())
+                    .accessibilityLabel("Reset appearance to defaults")
+                }
+
+                slider("Background blur", value: $appearance.blurRadius, in: 0...20, step: 1,
+                       display: Text("\(Int(appearance.blurRadius)) pt"))
+                    .disabled(reduceMotion)
+                if reduceMotion {
+                    Text("Reduce Motion turns off background blur.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                slider("Backdrop opacity", value: $appearance.backdropOpacity, in: 0...1, step: 0.01,
+                       display: Text(appearance.backdropOpacity, format: .percent))
+                slider("Panel shadow", value: $appearance.shadowOpacity, in: 0...1, step: 0.01,
+                       display: appearance.shadowOpacity == 0 ? Text("Off") : Text(appearance.shadowOpacity, format: .percent))
+            }
+        }
+        .frame(maxWidth: 460)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity)
+    }
+
+    private func slider(
+        _ title: LocalizedStringKey,
+        value: Binding<Double>,
+        in range: ClosedRange<Double>,
+        step: Double,
+        display: Text
+    ) -> some View {
+        VStack(spacing: 2) {
+            LabeledContent(title) { display.monospacedDigit() }
+                .font(.subheadline)
+                .accessibilityHidden(true)
+            Slider(value: value, in: range, step: step) { Text(title) }
+                .labelsHidden()
+                .accessibilityValue(display)
         }
     }
 
@@ -74,7 +136,7 @@ struct NotificationPanelDemo: View {
                         .accessibilityAddTraits(.isHeader)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
-                    Button(action: { setPresented(true) }) {
+                    Button(action: { isPresented = true }) {
                         Image(systemName: "bell")
                             .font(.headline)
                             .frame(width: 44, height: 44)
@@ -112,20 +174,12 @@ struct NotificationPanelDemo: View {
             .padding(16)
             .frame(maxWidth: .infinity)
         }
-    }
-
-    private func setPresented(_ presented: Bool) {
-        if presented {
-            bellFocused = false
+        .safeAreaInset(edge: .bottom) {
+            Button("Preview panel", systemImage: "bell") { isPresented = true }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .padding(.bottom, 12)
         }
-        withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.46, bounce: 0)) {
-            isPresented = presented
-        }
-    }
-
-    private func closePanel() {
-        setPresented(false)
-        bellFocused = true
     }
 
     private func panel(maximumContentHeight: CGFloat?, onDismiss: (() -> Void)?) -> some View {
@@ -177,37 +231,4 @@ struct NotificationPanelDemo: View {
         Notice(id: "route", title: "Route shared", message: "Sam sent a weekend route.", symbol: "point.topleft.down.to.point.bottomright.curvepath"),
         Notice(id: "packing", title: "Packing reminder", message: "Check your gear list.", symbol: "backpack")
     ]
-}
-
-private struct IslandPanelReveal: ViewModifier, Animatable {
-    nonisolated var progress: CGFloat
-    let islandDistance: CGFloat
-
-    nonisolated var animatableData: CGFloat {
-        get { progress }
-        set { progress = newValue }
-    }
-
-    func body(content: Content) -> some View {
-        content
-            .opacity(max(0, (progress - 0.25) / 0.75))
-            .background(.black.opacity(1 - progress))
-            .clipShape(IslandPanelMask(progress: progress))
-            .contentShape(IslandPanelMask(progress: progress))
-            .offset(y: -islandDistance * (1 - progress))
-            .opacity(min(1, progress * 8))
-    }
-}
-
-private struct IslandPanelMask: Shape {
-    let progress: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        let islandWidth = min(122, rect.width)
-        let islandHeight = min(34, rect.height)
-        let width = islandWidth + (rect.width - islandWidth) * progress
-        let height = islandHeight + (rect.height - islandHeight) * progress
-        let frame = CGRect(x: rect.midX - width / 2, y: rect.minY, width: width, height: height)
-        return Path(roundedRect: frame, cornerRadius: 17)
-    }
 }

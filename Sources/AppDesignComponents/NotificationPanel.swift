@@ -6,8 +6,7 @@ public struct NotificationPanel<Item: Identifiable, Row: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.appTheme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.layoutDirection) private var layoutDirection
-    @State private var contentHeight: CGFloat?
+    @State private var measurement: ContentMeasurement?
 
     private let items: [Item]
     private let title: Text
@@ -73,7 +72,7 @@ public struct NotificationPanel<Item: Identifiable, Row: View>: View {
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(theme.primary)
-                    .transition(.opacity)
+                    .transition(listTransition)
                 }
             }
             .frame(minHeight: 44)
@@ -108,20 +107,20 @@ public struct NotificationPanel<Item: Identifiable, Row: View>: View {
                 ScrollView {
                     measuredContent
                 }
-                .frame(height: min(contentHeight ?? maximumContentHeight, maximumContentHeight))
+                .frame(height: min(measurement?.height ?? maximumContentHeight, maximumContentHeight))
             } else {
                 measuredContent
-                    .frame(height: contentHeight, alignment: .top)
+                    .frame(height: measurement?.height, alignment: .top)
                     .clipped()
             }
         }
     }
 
     private var measuredContent: some View {
-        VStack(spacing: 0) {
+        ZStack(alignment: .top) {
             if items.isEmpty {
                 emptyState
-                    .transition(.opacity)
+                    .transition(emptyStateTransition)
             } else {
                 VStack(spacing: rowSpacing) {
                     ForEach(items) { item in
@@ -130,22 +129,43 @@ public struct NotificationPanel<Item: Identifiable, Row: View>: View {
                             .transition(.opacity)
                     }
                 }
-                .transition(.asymmetric(insertion: .opacity, removal: listRemoval))
+                .transition(listTransition)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
         // Measure the content before constraining the viewport so a shorter state can shrink it.
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-            withAnimation(reduceMotion ? nil : AppMotion.standard) {
-                contentHeight = height
+        .onGeometryChange(for: ContentMeasurement.self) { [isEmpty = items.isEmpty] geometry in
+            ContentMeasurement(height: geometry.size.height, isEmpty: isEmpty)
+        } action: { newMeasurement in
+            let clearing = measurement?.isEmpty == false && newMeasurement.isEmpty
+            let resize = clearing ? Animation.easeInOut(duration: 0.24).delay(0.08) : AppMotion.standard
+            withAnimation(reduceMotion ? nil : resize) {
+                measurement = newMeasurement
             }
         }
         .animation(reduceMotion ? nil : AppMotion.standard, value: items.map(\.id))
     }
 
-    private var listRemoval: AnyTransition {
+    private var listTransition: AnyTransition {
         guard !reduceMotion else { return .identity }
-        let direction: CGFloat = layoutDirection == .leftToRight ? -1 : 1
-        return .offset(x: direction * AppSpacing.large).combined(with: .opacity)
+        return .asymmetric(
+            insertion: .opacity,
+            removal: .opacity.animation(.easeOut(duration: 0.12))
+        )
     }
+
+    private var emptyStateTransition: AnyTransition {
+        guard !reduceMotion else { return .identity }
+        return .asymmetric(
+            insertion: .scale(scale: 0.97)
+                .combined(with: .opacity)
+                .animation(.easeOut(duration: 0.18).delay(0.16)),
+            removal: .opacity
+        )
+    }
+}
+
+private struct ContentMeasurement: Equatable, Sendable {
+    let height: CGFloat
+    let isEmpty: Bool
 }

@@ -123,6 +123,7 @@ enum CatalogComponent: String, Identifiable {
     case voiceActivity = "Voice Activity"
     case arcProgress = "Arc Progress"
     case scheduleTimeline = "Schedule Timeline"
+    case milestoneProgress = "Milestone Progress"
     case swipeInbox = "Swipe Inbox"
     case elapsedTime = "Timer & Progress"
     case streakHeatmap = "Streak Heatmap"
@@ -143,6 +144,7 @@ enum CatalogComponent: String, Identifiable {
         case .arcMenu: CGSize(width: 320, height: 240)
         case .arcIconPicker: CGSize(width: 320, height: 184)
         case .notificationPanel: CGSize(width: 320, height: 350)
+        case .milestoneProgress: CGSize(width: 340, height: 128)
         case .selectableBarChart, .segmentedProgress, .intensityGauge,
              .bearing, .liveCaptions, .voiceActivity, .arcProgress, .scheduleTimeline,
              .swipeInbox, .elapsedTime, .streakHeatmap, .progressChecklist:
@@ -175,7 +177,7 @@ private enum ComponentGroup: String, CaseIterable, Identifiable {
         case .motion:
             [
                 .selectableBarChart, .segmentedProgress, .intensityGauge,
-                .bearing, .liveCaptions, .voiceActivity, .arcProgress, .scheduleTimeline,
+                .bearing, .liveCaptions, .voiceActivity, .arcProgress, .scheduleTimeline, .milestoneProgress,
                 .swipeInbox, .elapsedTime, .streakHeatmap, .progressChecklist
             ]
         }

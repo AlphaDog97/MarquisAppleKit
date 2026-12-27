@@ -38,9 +38,11 @@
 - `EmptyStateView`
 - `SettingsRow`
 - `MetricOverviewRow`
+- `MilestoneProgress` 带移动图标的单段或多段进度轨迹
 - `AppSegmentedPicker` 分段单选，支持文字或图标加文字
 - `ArcWheelPicker` 可折叠弧形滚轮
 - `ArcMenu` 在触发按钮旁展开的弧形操作菜单
+- `.islandPresentation(isPresented:)` 从页面顶部展开自定义面板
 - Coach Mark 聚光灯引导
 - Action Prompt 统一确认框
 
@@ -69,11 +71,11 @@ AppDesignComponents
 
 Demo 支持 iOS 17+，直接引用本仓库的 `AppDesignComponents` Product。Components 首页按类别展示组件预览卡片，点按卡片可体验完整示例。`Interactions` 分组自动演示 `SwapStack` 和 `ConfettiButton`，进入详情可交换语言或点按 Add 和 Reset 重播彩纸。Altitude 卡片会直接播放海拔读数和刻度尺的联动动效。
 
-`Motion & Data` 分组按录屏顺序展示 12 个示例：
+`Motion & Data` 分组展示 13 个示例：
 
 1. 可选柱状图、分段进度条、区间强度仪表。
 2. 方位与距离指示器、实时字幕、语音活动指示器。
-3. 弧形轨迹进度、横向日程时间轴。
+3. 弧形轨迹进度、横向日程时间轴、多节点进度轨迹。
 4. 滑动收件箱、计时与进度、连续记录热力格、进度清单。
 
 ### 按场景配置组件
@@ -198,6 +200,60 @@ struct ExampleView: View {
 }
 ```
 
+### 多节点进度轨迹
+
+`MilestoneProgress` 用实线显示已完成的部分，虚线显示剩余部分。传入 `0...1` 的进度即可在两个端点间移动图标。可在 `start` 与 `end` 之间传入 `intermediate` 数组来增加等距节点。
+
+```swift
+MilestoneProgress(
+    progress: 0.61,
+    start: .init(Text("LHR"), subtitle: Text("London")),
+    end: .init(Text("OPO"), subtitle: Text("Porto")),
+    marker: Image(systemName: "airplane"),
+    caption: Text("还剩 53 分钟"),
+    tint: .blue
+)
+```
+
+按时间推进时，传入至少两个时间严格递增的节点。调用方控制刷新频率，并通过 `spacing` 选择排列方式。
+
+- `.equal` 是默认值。各段等长，图标在每段内按该段已经过的时间比例移动。
+- `.proportional` 按实际时长分配轨迹长度。标签过近时会分开排列，用细线指向对应的时间点。
+
+多段轨迹用实心圆显示已完成节点，用主题色空心圆和文字突出下一节点，其余节点显示为灰色空心圆。首个时间点之前会突出首个节点。图标为首尾圆环留出空间，完成时由终点对勾替代。
+
+```swift
+struct FlightProgress: View {
+    let bagDropDeadline: Date
+    let boarding: Date
+    let arrival: Date
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 60)) { context in
+            let remaining = Duration.seconds(arrival.timeIntervalSince(context.date))
+            MilestoneProgress(
+                milestones: [
+                    .init(Text("值机托运截止"), at: bagDropDeadline),
+                    .init(Text("登机"), at: boarding),
+                    .init(Text("到达"), at: arrival)
+                ],
+                currentTime: context.date,
+                spacing: .proportional,
+                marker: Image(systemName: context.date < boarding ? "suitcase.fill" : "airplane"),
+                caption: Text("已到达")
+            )
+            .countdown(remaining) { Text("距到达还有 \($0)") }
+        }
+    }
+}
+```
+
+`.countdown(_:color:label:)` 支持两种初始化方式。剩余时间向上取整到分钟，满一小时后以小时和分钟显示，单位随系统语言变化。到期后恢复 `caption`。业务侧可用 `.countdown(remaining, color: remaining <= .seconds(300) ? .red : .secondary)` 设置提醒色。
+
+`marker` 可传入 SF Symbol 或资源图片。跨时区行程可为各节点传入 `timeLabel` 显示当地时间。普通更新时图标平滑移动，倒计时数字滚动。用滑块或手势控制时，将状态写入放在 `withTransaction(\.isContinuous, true) { currentTime = newTime }` 中即可实时跟随。
+
+打开 iOS Demo 的 **Motion & Data → Milestone Progress**，在 **Equal spacing** 和 **By duration** 之间切换，对比同一时刻的两种布局。拖动时间滑块预览各阶段，点按加减按钮逐分钟查看倒计时变化。
+
 ### 分段选择器
 
 `AppSegmentedPicker` 直接读写页面提供的绑定。每项的值须唯一。重复点按选中项不会写入绑定，外部修改选中值也不会触发触觉反馈。
@@ -249,6 +305,38 @@ struct InteractionExample: View {
     }
 }
 ```
+
+### 灵动岛面板
+
+在占满页面的根视图上添加 `.islandPresentation(isPresented:)`。面板可以放任意 SwiftUI 内容，直接修改绑定即可展开或收起。点按遮罩或使用 VoiceOver 退出手势也会关闭面板。
+
+默认背景模糊半径为 6 pt，黑色遮罩不透明度为 0.24，面板无阴影。以下示例展示如何单独调整这三项，省略的参数保留默认值。
+
+```swift
+struct DownloadView: View {
+    @State private var showsDetails = false
+
+    var body: some View {
+        Button("查看下载详情") { showsDetails = true }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .islandPresentation(
+                isPresented: $showsDetails,
+                backgroundBlurRadius: 9,
+                backdropOpacity: 0.18,
+                panelShadow: .drop(color: .black.opacity(0.10), radius: 10, y: 4)
+            ) {
+                Label("地图已下载", systemImage: "checkmark.circle")
+                    .padding(.top)
+                Button("完成") { showsDetails = false }
+                    .padding(.bottom)
+            }
+    }
+}
+```
+
+`backgroundBlurRadius` 为非负值，设为 0 或开启系统“减弱动态效果”都会关闭背景模糊。`backdropOpacity` 取值为 `0...1`，设为 0 时仍可点按面板外部关闭。`panelShadow` 使用 SwiftUI 的 `ShadowStyle`，设为 `nil` 可关闭阴影。
+
+修饰器根据顶部安全区计算动画起点。请将它放在滚动内容外层，保留页面的顶部安全区。面板收起后仍参与布局测量，依赖可见性的任务应跟随绑定值启动和停止。
 
 ## Coach Mark 聚光灯引导
 
