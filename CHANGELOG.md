@@ -10,6 +10,8 @@
 
 ### Added
 
+- `MilestoneProgress` 新增 `liveActivityMilestones` 初始化方式。系统按首尾日期推进进度线，图标与节点高亮随实时活动内容更新。普通进度和手动传入时间的用法保持不变。
+
 - 新增 `.appIconProvider(_:)`，可按视图层级为组件内置图标提供自定义图片。分享导出沿用预览的图标配置，未配置时继续使用系统符号。
 
 - 新增 `.islandPresentation(isPresented:)` 修饰器，支持自定义 SwiftUI 面板、背景模糊半径、遮罩不透明度和面板阴影。通知面板 Demo 沿用默认外观，保留点按遮罩关闭和减弱动态效果支持。

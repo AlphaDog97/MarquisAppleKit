@@ -273,6 +273,20 @@ struct FlightProgress: View {
 
 `marker` 可传入 SF Symbol 或资源图片。跨时区行程可为各节点传入 `timeLabel` 显示当地时间。普通更新时图标平滑移动，倒计时数字滚动。用滑块或手势控制时，将状态写入放在 `withTransaction(\.isContinuous, true) { currentTime = newTime }` 中即可实时跟随。
 
+在灵动岛或锁屏实时活动中使用 `liveActivityMilestones`。系统根据首尾日期推进原生进度线，各节点按实际时长排列。图标位置、下一节点和完成标记在视图每次重新渲染时按 `snapshotTime` 校准，默认取当前时间。需要持续更新的文字时，直接传入系统计时 `Text`。
+
+```swift
+MilestoneProgress(
+    liveActivityMilestones: [
+        .init(Text("出发"), at: departure),
+        .init(Text("预计抵达"), at: arrival)
+    ],
+    marker: Image(systemName: "train.side.front.car"),
+    caption: Text(timerInterval: departure...arrival, countsDown: true),
+    tint: .blue
+)
+```
+
 打开 iOS Demo 的 **Motion & Data → Milestone Progress**，在 **Equal spacing** 和 **By duration** 之间切换，对比同一时刻的两种布局。拖动时间滑块预览各阶段，点按加减按钮逐分钟查看倒计时变化。
 
 ### 分段选择器
