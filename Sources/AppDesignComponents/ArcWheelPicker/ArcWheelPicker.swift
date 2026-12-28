@@ -83,7 +83,7 @@ private struct ArcWheelControl<Item: Identifiable, Row: View>: View {
             Button {
                 choose(index, current: true)
             } label: {
-                Image(systemName: "arrowtriangle.right.fill")
+                AppIcon(systemName: "arrowtriangle.right.fill", size: 14)
                     .font(.caption2)
                     .frame(width: 44, height: stride)
                     .contentShape(Rectangle())

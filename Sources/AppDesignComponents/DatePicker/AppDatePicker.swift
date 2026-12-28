@@ -129,7 +129,7 @@ public struct AppDatePicker: View {
                         .appTextStyle(.cardTitle)
                         .foregroundStyle(theme.textPrimary)
 
-                    Image(systemName: "chevron.down")
+                    AppIcon(systemName: "chevron.down", size: 16)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(theme.textSecondary)
                         .accessibilityHidden(true)
@@ -155,7 +155,7 @@ public struct AppDatePicker: View {
                 pageOffset = targetOffset
             }
         } label: {
-            Image(systemName: systemImage)
+            AppIcon(systemName: systemImage, size: 22)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(theme.textSecondary)
                 .frame(width: 36, height: 36)

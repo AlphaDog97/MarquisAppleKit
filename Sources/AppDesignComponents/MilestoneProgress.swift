@@ -239,6 +239,7 @@ public struct MilestoneProgress: View {
 
 private struct MilestoneTrack: View, Animatable {
     @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.appIconProvider) private var icon
     private let markerSize: CGFloat = 28
 
     nonisolated var position: Double
@@ -256,7 +257,7 @@ private struct MilestoneTrack: View, Animatable {
     var body: some View {
         let isLeftToRight = layoutDirection == .leftToRight
         let finished = nextIndex == nil
-        let image = finished ? Image(systemName: "checkmark.circle.fill") : marker
+        let image = finished ? icon("checkmark.circle.fill", 18) : marker
 
         Canvas { context, size in
             let count = nodePositions.count

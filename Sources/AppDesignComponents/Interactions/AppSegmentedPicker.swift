@@ -28,6 +28,7 @@ public struct AppSegmentedPicker<Value: Hashable>: View {
     }
 
     @Environment(\.appTheme) private var theme
+    @ScaledMetric(relativeTo: .subheadline) private var iconSize: CGFloat = 18
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiate
@@ -99,7 +100,7 @@ public struct AppSegmentedPicker<Value: Hashable>: View {
         } label: {
             HStack(spacing: AppSpacing.small) {
                 if let icon = option.systemImage {
-                    Image(systemName: icon).accessibilityHidden(true)
+                    AppIcon(systemName: icon, size: iconSize).accessibilityHidden(true)
                 }
                 Text(option.title)
                     .multilineTextAlignment(.center)

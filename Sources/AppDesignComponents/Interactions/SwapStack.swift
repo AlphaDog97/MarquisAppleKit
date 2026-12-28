@@ -49,7 +49,7 @@ public struct SwapStack<First: View, Second: View>: View {
             Button {
                 isSwapped.toggle()
             } label: {
-                Image(systemName: "arrow.left.arrow.right")
+                AppIcon(systemName: "arrow.left.arrow.right", size: 18)
                     .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(.white)
                     .rotationEffect(.degrees(isSwapped ? 180 : 0))

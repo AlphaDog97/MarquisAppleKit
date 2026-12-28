@@ -3,6 +3,7 @@ import SwiftUI
 
 public struct SettingsRow<Trailing: View>: View {
     @Environment(\.appTheme) private var theme
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 22
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private let tint: Color?
@@ -50,7 +51,7 @@ public struct SettingsRow<Trailing: View>: View {
     private var heading: some View {
         HStack(alignment: .firstTextBaseline, spacing: AppSpacing.medium) {
             if let systemImage {
-                Image(systemName: systemImage)
+                AppIcon(systemName: systemImage, size: iconSize)
                     .foregroundStyle(tint ?? theme.primary)
                     .frame(minWidth: 24)
                     .accessibilityHidden(true)

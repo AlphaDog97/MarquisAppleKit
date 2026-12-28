@@ -89,7 +89,7 @@ public struct EmptyStateView: View {
     public var body: some View {
         VStack(spacing: AppSpacing.medium) {
             if let systemImage {
-                Image(systemName: systemImage)
+                AppIcon(systemName: systemImage, size: iconSize)
                     .font(.system(size: iconSize, weight: .semibold))
                     .foregroundStyle(tint ?? theme.primary)
                     .accessibilityHidden(true)

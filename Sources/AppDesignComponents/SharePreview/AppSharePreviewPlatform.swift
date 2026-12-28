@@ -28,6 +28,7 @@ enum AppSharePreviewImageRenderer {
         colorScheme: ColorScheme,
         locale: Locale,
         appTheme: AppTheme,
+        iconProvider: @escaping AppIconProvider,
         scale: CGFloat? = nil
     ) -> UIImage? {
         let composedContent = content
@@ -36,6 +37,7 @@ enum AppSharePreviewImageRenderer {
             .environment(\.locale, locale)
             .environment(\.colorScheme, colorScheme)
             .appTheme(appTheme)
+            .appIconProvider(iconProvider)
             .bodyMapRenderingMode(.staticExport)
 
         let renderer = ImageRenderer(content: composedContent)

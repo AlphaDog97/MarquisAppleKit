@@ -102,7 +102,7 @@ private struct StatusBannerOverlay: View {
 
         return HStack(spacing: AppSpacing.small) {
             if let systemImage = banner.systemImage {
-                Image(systemName: systemImage)
+                AppIcon(systemName: systemImage, size: 26)
                     .font(.title2)
                     .foregroundStyle(tint)
                     .accessibilityHidden(true)

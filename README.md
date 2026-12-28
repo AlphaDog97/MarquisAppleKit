@@ -147,6 +147,27 @@ struct ExampleApp: App {
 
 `appTypographyScope()` 为尚未迁移的旧视图提供统一圆体基线。新代码仍应显式选择语义角色。
 
+### 自定义组件图标
+
+在应用根视图或单个页面设置 `appIconProvider`。闭包接收系统符号名称和建议边长（点），返回 SwiftUI `Image`。未设置时沿用系统符号，内层视图可以单独覆盖。主题切换不会清除图标配置，分享导出会沿用预览的配置。
+
+```swift
+import AppDesignComponents
+import SwiftUI
+
+struct CustomIconExample: View {
+    var body: some View {
+        SettingsRow(systemImage: "calendar", title: "Date")
+            .appIconProvider { name, _ in
+                Image(systemName: name == "calendar" ? "calendar.circle.fill" : name)
+                    .renderingMode(.original)
+            }
+    }
+}
+```
+
+位图请按建议边长预先等比缩放。全彩图片可使用 `.renderingMode(.original)` 保留原色。调用方直接传入的 `Image`（例如里程碑的移动图标）由调用方决定外观。
+
 ### 使用语义字体
 
 ```swift

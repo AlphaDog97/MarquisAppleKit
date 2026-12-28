@@ -210,7 +210,7 @@ private struct AppClockPickerFieldLabel: View {
 
             Spacer(minLength: AppSpacing.small)
 
-            Image(systemName: "chevron.down")
+            AppIcon(systemName: "chevron.down", size: 16)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(theme.textSecondary)
                 .accessibilityHidden(true)

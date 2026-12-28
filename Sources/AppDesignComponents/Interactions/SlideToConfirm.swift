@@ -139,7 +139,7 @@ public struct SlideToConfirm: View {
             if state == .submitting {
                 ProgressView().tint(theme.onPrimary)
             } else {
-                Image(systemName: state == .succeeded ? "checkmark" : "chevron.forward")
+                AppIcon(systemName: state == .succeeded ? "checkmark" : "chevron.forward", size: 24)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(theme.onPrimary)
             }

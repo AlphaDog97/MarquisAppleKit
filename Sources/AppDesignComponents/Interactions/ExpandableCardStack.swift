@@ -83,7 +83,7 @@ where Data.Element: Identifiable {
             HStack(spacing: AppSpacing.small) {
                 header(item)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.down")
+                AppIcon(systemName: "chevron.down", size: 18)
                     .font(.subheadline.bold())
                     .rotationEffect(.degrees(isExpanded ? 180 : 0))
                     .accessibilityHidden(true)

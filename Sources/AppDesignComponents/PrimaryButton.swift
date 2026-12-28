@@ -3,6 +3,7 @@ import SwiftUI
 
 public struct PrimaryButton: View {
     @Environment(\.appTheme) private var theme
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 20
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let systemImage: String?
@@ -43,7 +44,7 @@ public struct PrimaryButton: View {
                 if systemImage != nil || isLoading {
                     ZStack {
                         if let systemImage {
-                            Image(systemName: systemImage)
+                            AppIcon(systemName: systemImage, size: iconSize)
                                 .opacity(isLoading ? 0 : 1)
                         }
                         ProgressView()

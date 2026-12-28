@@ -94,7 +94,7 @@ public struct ProgressChecklist<Item: Identifiable, Row: View>: View {
 
     private func itemLabel(_ item: Item, isDone: Bool) -> some View {
         HStack(spacing: AppSpacing.small) {
-            Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
+            AppIcon(systemName: isDone ? "checkmark.circle.fill" : "circle", size: 20)
                 .foregroundStyle(isDone ? tint : Color.secondary)
                 .accessibilityHidden(true)
             row(item)

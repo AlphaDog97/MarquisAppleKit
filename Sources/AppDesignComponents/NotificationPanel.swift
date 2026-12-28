@@ -79,7 +79,7 @@ public struct NotificationPanel<Item: Identifiable, Row: View>: View {
 
             if let onDismiss {
                 Button(action: onDismiss) {
-                    Image(systemName: "xmark")
+                    AppIcon(systemName: "xmark", size: 18)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(theme.textPrimary)
                         .frame(width: 32, height: 32)

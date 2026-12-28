@@ -52,16 +52,12 @@ struct ActionPromptCard: View {
     }
 
     private var icon: some View {
-        Image(
-            systemName:
-                prompt.iconSystemName
-                ?? prompt.style.defaultIconSystemName
-        )
-        .font(.system(size: 26, weight: .semibold))
-        .foregroundStyle(accent)
-        .frame(width: 52, height: 52)
-        .background(accent.opacity(0.14), in: Circle())
-        .accessibilityHidden(true)
+        AppIcon(systemName: prompt.iconSystemName ?? prompt.style.defaultIconSystemName, size: 36)
+            .font(.system(size: 26, weight: .semibold))
+            .foregroundStyle(accent)
+            .frame(width: 52, height: 52)
+            .background(accent.opacity(0.14), in: Circle())
+            .accessibilityHidden(true)
     }
 
     private var copy: some View {
