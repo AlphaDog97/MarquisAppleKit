@@ -16,6 +16,7 @@ struct MilestoneProgressTests {
             )
         }
 
+        #expect(track(0.5).liveInterval == nil)
         #expect(track(.nan).position == 0)
         #expect(track(-0.5).position == 0)
         #expect(track(0.5).position == 0.5)
@@ -47,6 +48,47 @@ struct MilestoneProgressTests {
         #expect(itinerary(at: 20, spacing: .proportional).position == 0.2)
         #expect(itinerary(at: -5, spacing: .proportional).position == 0)
         #expect(itinerary(at: 110, spacing: .proportional).position == 1)
+    }
+
+    @Test func liveTrackKeepsTheFullIntervalAcrossSnapshots() {
+        let start = Date(timeIntervalSinceReferenceDate: 42_000)
+        let end = start.addingTimeInterval(6_000)
+        let milestones: [MilestoneProgress.Milestone] = [
+            .init(Text("Start"), at: start),
+            .init(Text("Stop"), at: start.addingTimeInterval(1_200)),
+            .init(Text("End"), at: end)
+        ]
+        let cases: [(Double, Double, Int?)] = [
+            (-1, 0, 0), (0, 0, 1), (1_200, 0.2, 2), (3_600, 0.6, 2), (6_000, 1, nil), (6_001, 1, nil)
+        ]
+        for (offset, fraction, next) in cases {
+            let track = MilestoneProgress(
+                liveActivityMilestones: milestones,
+                snapshotTime: start.addingTimeInterval(offset),
+                marker: Image(systemName: "train.side.front.car")
+            )
+            #expect(track.liveInterval == start...end)
+            #expect(track.nodePositions == [0, 0.2, 1])
+            #expect(track.position == fraction)
+            #expect(track.nextIndex == next)
+        }
+        #expect(itinerary(at: 60).liveInterval == nil)
+        #expect(itinerary(at: 60).position == 0.75)
+    }
+
+    @Test func liveMarkerAndTimerUseTheSameSpan() {
+        for width in [CGFloat(0), 16, 96, 320] {
+            for aligned in [false, true] {
+                let layout = MilestoneTrackLayout(width: width, nodePositions: [0, 1],
+                                                  alignedToColumns: aligned, endpointInset: 11)
+                let inset = aligned ? width / 4 : min(11, width / 2)
+                #expect(layout.span == width - 2 * inset)
+                #expect(layout.x(at: 0) == layout.nodeX(0))
+                #expect(layout.x(at: 1) == layout.nodeX(1))
+                #expect(layout.x(at: 0.25) == inset + layout.span / 4)
+                #expect(layout.x(at: 0.5) == width / 2)
+            }
+        }
     }
 
     @Test func countdownRoundsUpAndEndsAtZero() {

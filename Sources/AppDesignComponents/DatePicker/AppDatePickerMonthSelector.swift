@@ -42,7 +42,7 @@ struct AppDatePickerMonthSelector: View {
                     Button {
                         onConfirm()
                     } label: {
-                        Image(systemName: "checkmark")
+                        AppIcon(systemName: "checkmark", size: 24)
                     }
                     .foregroundStyle(accent)
                     .accessibilityLabel(labels.doneAccessibilityLabel)

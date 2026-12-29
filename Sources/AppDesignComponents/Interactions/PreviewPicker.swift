@@ -154,7 +154,7 @@ public struct PreviewPicker<Item: Identifiable, Preview: View, Thumbnail: View>:
                 }
                 .overlay(alignment: .topTrailing) {
                     if isSelected {
-                        Image(systemName: "checkmark")
+                        AppIcon(systemName: "checkmark", size: 14)
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(theme.onPrimary)
                             .padding(4)

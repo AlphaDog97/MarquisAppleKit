@@ -8,6 +8,7 @@ import UIKit
 /// and save-to-Photos actions.
 public struct AppSharePreviewSheet<PreviewContent: View>: View {
     @Environment(\.appTheme) private var appTheme
+    @Environment(\.appIconProvider) private var iconProvider
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.locale) private var locale
 
@@ -212,7 +213,8 @@ public struct AppSharePreviewSheet<PreviewContent: View>: View {
             width: renderWidth,
             colorScheme: colorScheme,
             locale: locale,
-            appTheme: appTheme
+            appTheme: appTheme,
+            iconProvider: iconProvider
         )
     }
 

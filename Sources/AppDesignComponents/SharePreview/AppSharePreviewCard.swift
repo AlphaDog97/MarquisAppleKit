@@ -96,7 +96,7 @@ public struct AppSharePreviewCard<Content: View>: View {
                 .fill(accent.opacity(colorScheme == .dark ? 0.28 : 0.16))
                 .frame(width: iconSize, height: iconSize)
                 .overlay {
-                    Image(systemName: "app.fill")
+                    AppIcon(systemName: "app.fill", size: 24)
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(accent)
                 }

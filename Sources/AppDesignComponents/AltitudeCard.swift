@@ -84,7 +84,7 @@ public struct AltitudeCard: View {
         Label {
             Text("\(dailyChange.formatted(.number.sign(strategy: .always(includingZero: false)))) m today")
         } icon: {
-            Image(systemName: trendSymbol)
+            AppIcon(systemName: trendSymbol, size: 14)
                 .imageScale(.small)
         }
         .font(.caption)

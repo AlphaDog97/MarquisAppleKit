@@ -3,19 +3,24 @@ import SwiftUI
 /// All coordinates are measured from the leading edge, in the same space as the track and labels.
 struct MilestoneTrackLayout {
     private let inset: CGFloat
-    private let span: CGFloat
+    let span: CGFloat
     private let nodePositions: [Double]
     let scale: CGFloat
 
-    init(width: CGFloat, nodePositions: [Double], alignedToColumns: Bool) {
+    init(width: CGFloat, nodePositions: [Double], alignedToColumns: Bool, endpointInset: CGFloat = 10) {
         self.nodePositions = nodePositions
-        inset = alignedToColumns ? width / CGFloat(2 * nodePositions.count) : min(10, width / 2)
+        inset = alignedToColumns ? width / CGFloat(2 * nodePositions.count) : min(endpointInset, width / 2)
         span = width - 2 * inset
         scale = min(1, span / CGFloat(nodePositions.count - 1) / 56)
     }
 
+    /// Maps the native timer's fraction directly to the physical track between the endpoints.
+    func x(at fraction: Double) -> CGFloat {
+        inset + span * fraction
+    }
+
     func nodeX(_ index: Int) -> CGFloat {
-        inset + span * nodePositions[index]
+        x(at: nodePositions[index])
     }
 
     func markerX(at position: Double) -> CGFloat {

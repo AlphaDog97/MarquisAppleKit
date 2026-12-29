@@ -64,7 +64,7 @@ struct CoachMarkCalloutCard: View {
     private var header: some View {
         HStack(alignment: .top, spacing: AppSpacing.medium) {
             if let iconSystemName = step.iconSystemName {
-                Image(systemName: iconSystemName)
+                AppIcon(systemName: iconSystemName, size: 26)
                     .font(.system(size: 19, weight: .semibold))
                     .foregroundStyle(accent)
                     .frame(width: 38, height: 38)

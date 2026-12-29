@@ -42,6 +42,7 @@ public struct MilestoneProgress: View {
     private var captionColor: Color = .secondary
     private(set) var countdownMinutes: Int64?
     private let tint: Color
+    private(set) var liveInterval: ClosedRange<Date>?
     let nodePositions: [Double]
     let progress: Double
     let position: Double
@@ -112,6 +113,20 @@ public struct MilestoneProgress: View {
         self.tint = tint
     }
 
+    /// A system-driven track for Live Activities. Nodes use their actual elapsed-time fractions.
+    /// The marker and the highlighted step reflect the snapshot, while the line advances independently.
+    public init(
+        liveActivityMilestones milestones: [Milestone],
+        snapshotTime: Date = .now,
+        marker: Image,
+        caption: Text? = nil,
+        tint: Color = .accentColor
+    ) {
+        self.init(milestones: milestones, currentTime: snapshotTime, spacing: .proportional,
+                  marker: marker, caption: caption, tint: tint)
+        liveInterval = milestones[0].date...milestones[milestones.count - 1].date
+    }
+
     /// Shows the remaining duration while positive, rounding up to the next whole minute.
     /// The original caption is shown when the countdown expires.
     public func countdown(
@@ -134,6 +149,17 @@ public struct MilestoneProgress: View {
     }
 
     public var body: some View {
+        if liveInterval != nil {
+            // Let the system expose the timer's value instead of a percentage frozen at render time.
+            content.accessibilityElement(children: .contain)
+        } else {
+            content
+                .accessibilityElement(children: .combine)
+                .accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))
+        }
+    }
+
+    private var content: some View {
         ViewThatFits(in: .horizontal) {
             if steps.count == 2 {
                 HStack(spacing: AppSpacing.small) {
@@ -149,8 +175,6 @@ public struct MilestoneProgress: View {
                 stepLabels
             }
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))
     }
 
     private func endpoint(_ step: Step, alignment: HorizontalAlignment) -> some View {
@@ -170,16 +194,28 @@ public struct MilestoneProgress: View {
                 .multilineTextAlignment(.center)
                 .contentTransition(countdownMinutes.map { .numericText(value: Double($0)) } ?? .identity)
                 .animation(AppMotion.quick, value: countdownMinutes)
-            MilestoneTrack(
-                position: position,
-                nodePositions: nodePositions,
-                nextIndex: nextIndex,
-                alignedToColumns: alignedToColumns,
-                marker: marker,
-                tint: tint
-            )
-            .animation(AppMotion.standard, value: progress)
-            .accessibilityHidden(true)
+            if let liveInterval {
+                MilestoneActivityTrack(
+                    interval: liveInterval,
+                    label: Text("\(steps[0].title) – \(steps[steps.count - 1].title)"),
+                    position: position,
+                    nodePositions: nodePositions,
+                    alignedToColumns: alignedToColumns,
+                    marker: marker,
+                    tint: tint
+                )
+            } else {
+                MilestoneTrack(
+                    position: position,
+                    nodePositions: nodePositions,
+                    nextIndex: nextIndex,
+                    alignedToColumns: alignedToColumns,
+                    marker: marker,
+                    tint: tint
+                )
+                .animation(AppMotion.standard, value: progress)
+                .accessibilityHidden(true)
+            }
         }
         .transaction { transaction in
             if reduceMotion || transaction.isContinuous {
@@ -237,8 +273,64 @@ public struct MilestoneProgress: View {
     }
 }
 
+/// The native timer must remain a separate view. Drawing it into a Canvas would freeze it.
+private struct MilestoneActivityTrack: View {
+    @Environment(\.appIconProvider) private var icon
+    private let markerRadius: CGFloat = 11
+    private let nodeRadius: CGFloat = 4
+    let interval: ClosedRange<Date>
+    let label: Text
+    let position: Double
+    let nodePositions: [Double]
+    let alignedToColumns: Bool
+    let marker: Image
+    let tint: Color
+
+    var body: some View {
+        GeometryReader { proxy in
+            let layout = MilestoneTrackLayout(
+                width: proxy.size.width, nodePositions: nodePositions,
+                alignedToColumns: alignedToColumns, endpointInset: markerRadius
+            )
+            let centerY = proxy.size.height - nodeRadius
+            ProgressView(timerInterval: interval, countsDown: false) {
+                EmptyView()
+            } currentValueLabel: {
+                EmptyView()
+            }
+            .progressViewStyle(.linear)
+            .accessibilityLabel(label)
+            .tint(tint)
+            .frame(width: layout.span)
+            .position(x: proxy.size.width / 2, y: centerY)
+
+            ForEach(nodePositions.indices, id: \.self) { index in
+                Circle()
+                    .strokeBorder(tint, lineWidth: 2)
+                    .frame(width: nodeRadius * 2, height: nodeRadius * 2)
+                    .position(x: layout.nodeX(index), y: centerY)
+                    .accessibilityHidden(true)
+            }
+
+            // Keep the whole timer visible even after the fill has advanced past the last snapshot.
+            let finished = position == 1
+            let size = min(finished ? 18 : markerRadius * 2, layout.nodeX(0) * 2)
+            let image = finished ? icon("checkmark.circle.fill", 18) : marker
+            image
+                .resizable()
+                .scaledToFit()
+                .frame(width: size, height: size)
+                .foregroundStyle(tint)
+                .position(x: layout.x(at: position), y: markerRadius)
+                .accessibilityHidden(true)
+        }
+        .frame(height: 2 * (markerRadius + nodeRadius) + 2)
+    }
+}
+
 private struct MilestoneTrack: View, Animatable {
     @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.appIconProvider) private var icon
     private let markerSize: CGFloat = 28
 
     nonisolated var position: Double
@@ -256,7 +348,7 @@ private struct MilestoneTrack: View, Animatable {
     var body: some View {
         let isLeftToRight = layoutDirection == .leftToRight
         let finished = nextIndex == nil
-        let image = finished ? Image(systemName: "checkmark.circle.fill") : marker
+        let image = finished ? icon("checkmark.circle.fill", 18) : marker
 
         Canvas { context, size in
             let count = nodePositions.count

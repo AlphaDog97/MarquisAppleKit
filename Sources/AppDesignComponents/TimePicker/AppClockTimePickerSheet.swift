@@ -51,7 +51,7 @@ struct AppClockTimePickerSheet: View {
                     Button {
                         dismiss()
                     } label: {
-                        Image(systemName: "checkmark")
+                        AppIcon(systemName: "checkmark", size: 24)
                     }
                     .font(.body.weight(.semibold))
                     .foregroundStyle(accent)

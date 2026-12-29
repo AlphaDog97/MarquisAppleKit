@@ -96,7 +96,7 @@ struct AppSharePreviewActionBar: View {
                     .tint(.white)
                     .accessibilityHidden(true)
             } else {
-                Image(systemName: "arrow.down.to.line.compact")
+                AppIcon(systemName: "arrow.down.to.line.compact", size: 22)
                     .font(.headline.weight(.bold))
                     .accessibilityHidden(true)
             }
