@@ -1,5 +1,14 @@
 import Foundation
 
+/// Outcomes the share preview can present to the user. System share sheet
+/// completion and cancellation are handled by the system.
+public enum AppSharePreviewFeedback: Equatable, Sendable {
+    case saved
+    case renderFailed
+    case photoAccessDenied
+    case saveFailed
+}
+
 /// User-facing copy used by ``AppSharePreviewSheet``.
 ///
 /// Apps should pass already-localized strings so the Package does not own
@@ -32,5 +41,15 @@ public struct AppSharePreviewLabels: Equatable, Sendable {
         self.renderFailed = renderFailed
         self.photoAccessDenied = photoAccessDenied
         self.saveFailed = saveFailed
+    }
+
+    /// Returns the same localized message used by the built-in alert.
+    public func message(for feedback: AppSharePreviewFeedback) -> String {
+        switch feedback {
+        case .saved: saved
+        case .renderFailed: renderFailed
+        case .photoAccessDenied: photoAccessDenied
+        case .saveFailed: saveFailed
+        }
     }
 }

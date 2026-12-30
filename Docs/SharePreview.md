@@ -59,6 +59,38 @@ AppSharePreviewSheet(
 }
 ```
 
+## Custom feedback
+
+By default the preview displays a localized alert after a photo save or a rendering failure. Attach `.onFeedback` directly to the sheet to present those results in your app’s own UI. Both initializers support the modifier.
+
+```swift
+struct ExamplePreview: View {
+    let labels: AppSharePreviewLabels
+    @State private var message: String?
+
+    var body: some View {
+        AppSharePreviewSheet(accent: .blue, labels: labels, contentWidth: 390) {
+            Text("Example")
+        }
+        .onFeedback { result in
+            message = labels.message(for: result)
+        }
+        .overlay {
+            if let message {
+                VStack {
+                    Text(message)
+                    Button(labels.confirm) { self.message = nil }
+                }
+                .padding()
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+            }
+        }
+    }
+}
+```
+
+The handler runs on the main actor once per result. Use `.saved`, `.photoAccessDenied`, `.saveFailed` and `.renderFailed` to choose the appropriate feedback. Keep that UI outside the exported card. The system still presents its own Photos permission request and share sheet. Completing or cancelling the system share sheet does not emit a result.
+
 ## Integration requirements
 
 The host app must provide `NSPhotoLibraryAddUsageDescription` because saving uses add-only Photos authorization.

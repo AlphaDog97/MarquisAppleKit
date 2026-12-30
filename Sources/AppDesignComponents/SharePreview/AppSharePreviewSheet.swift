@@ -21,6 +21,7 @@ public struct AppSharePreviewSheet<PreviewContent: View>: View {
     private let showsSaveAction: Bool
     private let backgroundView: AnyView?
     private let previewContent: PreviewContent
+    private var feedbackHandler: (@MainActor (AppSharePreviewFeedback) -> Void)?
 
     @State private var activityItem: AppSharePreviewActivityItem?
     @State private var isSaving = false
@@ -68,6 +69,14 @@ public struct AppSharePreviewSheet<PreviewContent: View>: View {
         self.showsSaveAction = showsSaveAction
         self.backgroundView = AnyView(background())
         self.previewContent = content()
+    }
+
+    /// Presents render and photo save results with the host app's own UI.
+    /// Without a handler, the sheet presents its standard localized alert.
+    public func onFeedback(_ action: @escaping @MainActor (AppSharePreviewFeedback) -> Void) -> Self {
+        var sheet = self
+        sheet.feedbackHandler = action
+        return sheet
     }
 
     public var body: some View {
@@ -219,9 +228,18 @@ public struct AppSharePreviewSheet<PreviewContent: View>: View {
     }
 
     @MainActor
+    func presentFeedback(_ feedback: AppSharePreviewFeedback) {
+        if let feedbackHandler {
+            feedbackHandler(feedback)
+        } else {
+            alertMessage = labels.message(for: feedback)
+        }
+    }
+
+    @MainActor
     private func shareImage() {
         guard let image = makeImage() else {
-            alertMessage = labels.renderFailed
+            presentFeedback(.renderFailed)
             return
         }
 
@@ -232,7 +250,7 @@ public struct AppSharePreviewSheet<PreviewContent: View>: View {
     private func saveImage() {
         guard !isSaving else { return }
         guard let image = makeImage() else {
-            alertMessage = labels.renderFailed
+            presentFeedback(.renderFailed)
             return
         }
 
@@ -240,17 +258,17 @@ public struct AppSharePreviewSheet<PreviewContent: View>: View {
         let imageBox = AppSharePreviewImageBox(image)
 
         Task { @MainActor in
+            let feedback: AppSharePreviewFeedback
             do {
                 try await AppSharePreviewPhotoSaver.save(imageBox)
-                isSaving = false
-                alertMessage = labels.saved
+                feedback = .saved
             } catch AppSharePreviewPhotoSaveError.accessDenied {
-                isSaving = false
-                alertMessage = labels.photoAccessDenied
+                feedback = .photoAccessDenied
             } catch {
-                isSaving = false
-                alertMessage = labels.saveFailed
+                feedback = .saveFailed
             }
+            isSaving = false
+            presentFeedback(feedback)
         }
     }
 }

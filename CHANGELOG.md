@@ -10,6 +10,8 @@
 
 ### Added
 
+- `AppSharePreviewSheet` 新增可选的 `.onFeedback` 回调，应用可以自定义保存成功、照片权限被拒、保存失败和图片生成失败的提示。未设置回调时继续显示原有弹窗。
+
 - `MilestoneProgress` 新增 `liveActivityMilestones` 初始化方式。系统按首尾日期推进进度线，图标与节点高亮随实时活动内容更新。普通进度和手动传入时间的用法保持不变。
 
 - 新增 `.appIconProvider(_:)`，可按视图层级为组件内置图标提供自定义图片。分享导出沿用预览的图标配置，未配置时继续使用系统符号。
