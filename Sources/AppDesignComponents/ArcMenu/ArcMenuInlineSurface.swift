@@ -34,25 +34,26 @@ struct ArcMenuInlineSurface: View {
 
 extension ArcMenuInlineLayout {
     @MainActor
-    func transition(reduceMotion: Bool) -> AnyTransition {
+    func transition(origin: UnitPoint, reduceMotion: Bool) -> AnyTransition {
         guard !reduceMotion else { return .opacity }
         return .asymmetric(
-            insertion: morph(closing: false).animation(AppMotion.spring),
-            removal: morph(closing: true).animation(.easeInOut(duration: 0.22))
+            insertion: morph(origin: origin, closing: false).animation(AppMotion.spring),
+            removal: morph(origin: origin, closing: true).animation(.easeInOut(duration: 0.22))
         )
     }
 
     @MainActor
-    private func morph(closing: Bool) -> AnyTransition {
+    private func morph(origin: UnitPoint, closing: Bool) -> AnyTransition {
         .modifier(
-            active: ArcMenuInlineMorph(layout: self, collapsed: true, closing: closing),
-            identity: ArcMenuInlineMorph(layout: self, collapsed: false, closing: closing)
+            active: ArcMenuInlineMorph(layout: self, origin: origin, collapsed: true, closing: closing),
+            identity: ArcMenuInlineMorph(layout: self, origin: origin, collapsed: false, closing: closing)
         )
     }
 }
 
 private struct ArcMenuInlineMorph: ViewModifier {
     let layout: ArcMenuInlineLayout
+    let origin: UnitPoint
     let collapsed: Bool
     let closing: Bool
     @Environment(\.appTheme) private var theme
@@ -64,13 +65,16 @@ private struct ArcMenuInlineMorph: ViewModifier {
             .opacity(closing && collapsed ? 0 : 1)
             .animation(closing ? .easeOut(duration: 0.13) : nil, value: collapsed)
             .overlay {
-                // Carry the button tint through the handoff, keeping the two sets of text apart.
+                // The positioned view spans the host. Only tint the menu over its trigger.
                 RoundedRectangle(cornerRadius: collapsed ? size.height / 2 : 18, style: .continuous)
                     .fill(theme.primary.opacity(collapsed ? 1 : 0))
+                    .frame(width: size.width, height: size.height)
+                    .position(x: layout.frame.midX, y: layout.frame.midY)
                     .allowsHitTesting(false)
             }
             .scaleEffect(x: collapsed ? layout.source.width / size.width : 1,
-                         y: collapsed ? layout.source.height / size.height : 1)
+                         y: collapsed ? layout.source.height / size.height : 1,
+                         anchor: origin)
             .opacity(collapsed ? 0 : 1)
     }
 }

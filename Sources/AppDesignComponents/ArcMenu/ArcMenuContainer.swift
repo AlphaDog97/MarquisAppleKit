@@ -65,20 +65,20 @@ private struct ArcMenuOverlay: View {
             height: max(0, proxy.size.height - safe.top - safe.bottom - 2 * margin)
         )
         let source = proxy[request.source]
+        let origin = UnitPoint(x: source.midX / proxy.size.width, y: source.midY / proxy.size.height)
         if let inline = request.inline, let size = request.labelSizes[.inline], !typeSize.isAccessibilitySize,
            let layout = ArcMenuInlineLayout(source: source, bounds: bounds, count: request.count, labelSize: size) {
             backdrop(request, opacity: 0.03)
             inline(layout)
                 .accessibilityAddTraits(.isModal)
                 .accessibilityAction(.escape) { request.dismiss() }
-                .transition(layout.transition(reduceMotion: reduceMotion))
                 .position(x: source.midX, y: source.midY)
+                .transition(layout.transition(origin: origin, reduceMotion: reduceMotion))
         } else {
             backdrop(request, opacity: 0.12)
             if let fan = request.fan, !typeSize.isAccessibilitySize, request.fitsFan(diameter: diameter),
                let layout = ArcMenuFanLayout(source: source, bounds: bounds, count: request.count,
                                              diameter: diameter, gap: margin) {
-                let origin = UnitPoint(x: source.midX / proxy.size.width, y: source.midY / proxy.size.height)
                 let reveal: AnyTransition = reduceMotion
                     ? .opacity
                     : .scale(scale: 0.1, anchor: origin).combined(with: .opacity)
