@@ -10,6 +10,8 @@
 
 ### Added
 
+- 新增独立的 `AppCompanion` 表情系统。SwiftUI 与 Core Graphics 共用 36 种透明表情、3 档动效强度和交互反馈。使用方可通过 `CompanionRenderer` 接入自己的绘制逻辑，通过 `poses` 指定交互表情。
+
 - `AppSharePreviewSheet` 新增可选的 `.onFeedback` 回调，应用可以自定义保存成功、照片权限被拒、保存失败和图片生成失败的提示。未设置回调时继续显示原有弹窗。
 
 - `MilestoneProgress` 新增 `liveActivityMilestones` 初始化方式。系统按首尾日期推进进度线，图标与节点高亮随实时活动内容更新。普通进度和手动传入时间的用法保持不变。

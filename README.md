@@ -28,6 +28,65 @@
 - 字体别名 `AppTypography`
 - 可注入的语义主题 `AppTheme`
 
+### AppCompanion
+
+独立的表情系统，提供 36 种表情和 3 档动效强度。只需链接 `AppCompanion` 即可在 SwiftUI 或 Core Graphics 中绘制透明的五官和表情特效。角色造型和性格由使用方定义。
+
+```swift
+import AppCompanion
+import SwiftUI
+
+struct ExpressionExample: View {
+    let motionEnabled: Bool
+
+    var body: some View {
+        HStack {
+            CompanionPlayer(expression: .happy, playback: .reaction, intensity: .natural)
+                .frame(width: 80, height: 80)
+            CompanionArtwork(frame: CompanionSticker(.wink))
+                .frame(width: 44, height: 44)
+        }
+        .environment(\.companionMotionEnabled, motionEnabled)
+    }
+}
+```
+
+- `CompanionPlayer` 支持静态姿势 `.still`、单次反馈后回到待机的 `.reaction` 和持续播放的 `.live`。开启减弱动态效果、场景非活跃或宿主关闭动效时显示静态姿势。iOS 18、macOS 15、watchOS 11 起滚出可视区域也会暂停。
+- `CompanionSticker` 可以按秒采样动画帧。不传 `elapsed` 时使用专门设计的静态姿势。Widget 和导出图片可调用 `draw(in:size:dark:)`，绘制坐标原点在左上角。
+- 叠加在现有视图上时，可以直接用 `.overlay { CompanionPlayer(expression: .happy) }`。需要让外形和五官一起动时，实现 `CompanionRenderer` 并传入 `renderer:`。绘制原点位于正中，短边按 272 个单位计算，小于 64 点时按 238 个单位计算。调用一次 `applyMotion()` 后绘制外形，再调用 `drawFace`。可通过 `pose` 和 `time` 同步其他动画。
+- `InteractiveCompanion` 处理点击、连击、按住和拖动跟随。由 `poses` 指定反馈表情和可选的后续表情。宿主提供本地化的辅助功能文案，也可以传入 `onInteraction` 和带标题的 `longPress` 操作。
+
+```swift
+struct BadgeRenderer: CompanionRenderer {
+    func draw(in drawing: CompanionDrawing) {
+        drawing.applyMotion()
+        drawing.context.setFillColor(CompanionDrawing.rgb(0xBFE5FF))
+        drawing.dot(0, 0, 98, 98)
+        drawing.drawFace(y: -4, scale: 0.5, cheek: 50)
+    }
+}
+
+@MainActor
+func badge(name: String, describe: @escaping (CompanionExpression) -> Text) -> some View {
+    InteractiveCompanion(
+        renderer: BadgeRenderer(), expression: .curious, size: 120,
+        poses: { input in
+            switch input {
+            case .tap: (.wink, nil)
+            case .caught: (.surprised, .happy)
+            case .tease: (.tongueOut, .smirk)
+            case .laugh: (.giggling, .loving)
+            }
+        },
+        labels: .init(
+            name: Text(verbatim: name), hint: Text("轻点、按住或拖动"),
+            caught: Text("轻点两次"), tease: Text("轻点三次"), laugh: Text("挠痒痒"),
+            expression: describe
+        )
+    )
+}
+```
+
 ### AppDesignComponents
 
 由设计令牌组成的无业务 SwiftUI 组件：

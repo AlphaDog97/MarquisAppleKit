@@ -10,12 +10,15 @@ let package = Package(
         .watchOS(.v10)
     ],
     products: [
+        .library(name: "AppCompanion", targets: ["AppCompanion"]),
         .library(name: "AppNumericMotion", targets: ["AppNumericMotion"]),
         .library(name: "AppCore", targets: ["AppCore"]),
         .library(name: "AppDesignTokens", targets: ["AppDesignTokens"]),
         .library(name: "AppDesignComponents", targets: ["AppDesignComponents"])
     ],
     targets: [
+        .target(name: "AppCompanion"),
+        .testTarget(name: "AppCompanionTests", dependencies: ["AppCompanion"]),
         .target(name: "AppNumericMotion"),
         .testTarget(name: "AppNumericMotionTests", dependencies: ["AppNumericMotion"]),
         .target(name: "AppCore"),
